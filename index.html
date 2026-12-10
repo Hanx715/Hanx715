@@ -158,62 +158,88 @@
     50% { transform: rotate(5deg); }
   }
 
-  /* ===== COPOS DE NIEVE ===== */
-  .snowflake {
-    color: #fff;
-    font-size: 1em;
-    font-family: Arial, sans-serif;
-    text-shadow: 0 0 5px #000;
-  }
-  .snowflake, .snowflake .inner {
-    animation-iteration-count: infinite;
-    animation-play-state: running;
-  }
-  @keyframes snowflakes-fall {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(110vh); }
-  }
-  @keyframes snowflakes-shake {
-    0%, 100% { transform: translateX(0); }
-    50% { transform: translateX(80px); }
+  /* ===== COPOS DE NIEVE INTERACTIVOS ===== */
+  .snowflakes {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    overflow: hidden;
   }
   .snowflake {
     position: fixed;
     top: -10%;
     z-index: 50;
+    color: #fff;
+    font-size: 1.15em;
+    font-family: Arial, sans-serif;
+    text-shadow: 0 0 6px rgba(68, 204, 255, 0.8), 0 0 5px #000;
     -webkit-user-select: none;
     user-select: none;
-    cursor: default;
     pointer-events: none;
     animation-name: snowflakes-shake;
     animation-duration: 3s;
     animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-play-state: running;
   }
   .snowflake .inner {
+    display: inline-block;
+    padding: 10px;
+    margin: -10px;
+    pointer-events: auto;
+    cursor: pointer;
     animation-duration: 10s;
     animation-name: snowflakes-fall;
     animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-play-state: running;
+    transition: filter 0.15s ease, color 0.15s ease;
   }
-  .snowflake:nth-of-type(12) { left: 1%; animation-delay: 0s; }
-  .snowflake:nth-of-type(12) .inner { animation-delay: 0s; }
-  .snowflake:first-of-type { left: 10%; animation-delay: 1s; }
-  .snowflake:first-of-type .inner, .snowflake:nth-of-type(8) .inner { animation-delay: 1s; }
-  .snowflake:nth-of-type(2) { left: 20%; animation-delay: .5s; }
-  .snowflake:nth-of-type(2) .inner, .snowflake:nth-of-type(6) .inner { animation-delay: 6s; }
-  .snowflake:nth-of-type(3) { left: 30%; animation-delay: 2s; }
-  .snowflake:nth-of-type(11) .inner, .snowflake:nth-of-type(3) .inner { animation-delay: 4s; }
-  .snowflake:nth-of-type(4) { left: 40%; animation-delay: 2s; }
-  .snowflake:nth-of-type(10) .inner, .snowflake:nth-of-type(4) .inner { animation-delay: 2s; }
-  .snowflake:nth-of-type(5) { left: 50%; animation-delay: 3s; }
-  .snowflake:nth-of-type(5) .inner { animation-delay: 8s; }
-  .snowflake:nth-of-type(6) { left: 60%; animation-delay: 2s; }
-  .snowflake:nth-of-type(7) { left: 70%; animation-delay: 1s; }
-  .snowflake:nth-of-type(7) .inner { animation-delay: 2.5s; }
-  .snowflake:nth-of-type(8) { left: 80%; animation-delay: 0s; }
-  .snowflake:nth-of-type(9) { left: 90%; animation-delay: 1.5s; }
-  .snowflake:nth-of-type(9) .inner { animation-delay: 3s; }
-  .snowflake:nth-of-type(10) { left: 25%; animation-delay: 0s; }
-  .snowflake:nth-of-type(11) { left: 65%; animation-delay: 2.5s; }
+  .snowflake .inner:hover {
+    color: var(--neon-blue);
+    filter: drop-shadow(0 0 10px var(--neon-blue));
+  }
+  .snowflake.split-flake .inner {
+    animation-iteration-count: 1;
+    animation-fill-mode: forwards;
+  }
+
+  @keyframes snowflakes-fall {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(115vh) rotate(360deg); }
+  }
+  @keyframes snowflakes-shake {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(80px); }
+  }
+
+  /* Onda expansiva y partículas al hacer clic en un copo */
+  .snow-shockwave {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--neon-blue);
+    box-shadow: 0 0 12px var(--glow-blue), inset 0 0 8px #fff;
+    pointer-events: none;
+    z-index: 55;
+    transform: translate(-50%, -50%);
+    animation: shockwaveExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes shockwaveExpand {
+    0% { width: 8px; height: 8px; opacity: 1; }
+    100% { width: 64px; height: 64px; opacity: 0; }
+  }
+  .snow-shard {
+    position: fixed;
+    color: #fff;
+    font-size: 13px;
+    text-shadow: 0 0 6px var(--neon-blue);
+    pointer-events: none;
+    user-select: none;
+    z-index: 55;
+  }
 
   /* TABLA */
   .table-wrap{ flex:1; min-height:0; position:relative; margin-top: 8px; }
@@ -362,7 +388,6 @@
     animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
   
-  /* Si el iframe es del tracker (fondo claro), la cabecera se ajusta estéticamente */
   @keyframes modalSlideUp {
     from { transform: translateY(30px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
@@ -400,7 +425,6 @@
   .modal-body-iframe {
     flex: 1;
     border: none;
-    /* Forzamos un fondo blanco base para el iframe en caso de que tarde en cargar */
     background: #eef2f5; 
     width: 100%;
     height: 100%;
@@ -454,21 +478,8 @@
 </head>
 <body>
 
-<!-- EFECTO DE NIEVE CAYENDO -->
-<div class="snowflakes" aria-hidden="true">
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-  <div class="snowflake"><div class="inner">❅</div></div>
-</div>
+<!-- CONTENEDOR DE NIEVE INTERACTIVA -->
+<div id="snowflakes-container" class="snowflakes" aria-hidden="true"></div>
 
 <div id='board'>
   <div class='top-header-flex'> 
@@ -549,6 +560,135 @@
 function setVHVar(){ const vh=window.innerHeight*0.01; document.documentElement.style.setProperty('--vh', `${vh}px`); }
 setVHVar(); window.addEventListener('resize', setVHVar);
 
+/* ===== SISTEMA DE NIEVE INTERACTIVA (EXPLOSIÓN + DUPLICACIÓN) ===== */
+(function initInteractiveSnow() {
+  const container = document.getElementById('snowflakes-container');
+  const MAX_SNOWFLAKES = 45;
+  const GLYPHS = ['❅', '❆', '❄'];
+  const SHARDS = ['✦', '❅', '•', '✧'];
+
+  const baseConfigs = [
+    { left: 10, shakeDelay: 1.0, fallDelay: 1.0 },
+    { left: 20, shakeDelay: 0.5, fallDelay: 6.0 },
+    { left: 30, shakeDelay: 2.0, fallDelay: 4.0 },
+    { left: 40, shakeDelay: 2.0, fallDelay: 2.0 },
+    { left: 50, shakeDelay: 3.0, fallDelay: 8.0 },
+    { left: 60, shakeDelay: 2.0, fallDelay: 6.0 },
+    { left: 70, shakeDelay: 1.0, fallDelay: 2.5 },
+    { left: 80, shakeDelay: 0.0, fallDelay: 1.0 },
+    { left: 90, shakeDelay: 1.5, fallDelay: 3.0 },
+    { left: 25, shakeDelay: 0.0, fallDelay: 2.0 },
+    { left: 65, shakeDelay: 2.5, fallDelay: 4.0 },
+    { left: 4,  shakeDelay: 0.0, fallDelay: 0.0 }
+  ];
+
+  function triggerExplosion(x, y) {
+    // 1. Onda expansiva
+    const ring = document.createElement('div');
+    ring.className = 'snow-shockwave';
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    document.body.appendChild(ring);
+    ring.addEventListener('animationend', () => ring.remove());
+
+    // 2. Micro-partículas en 360 grados
+    const shardCount = 8;
+    for (let i = 0; i < shardCount; i++) {
+      const shard = document.createElement('span');
+      shard.className = 'snow-shard';
+      shard.textContent = SHARDS[i % SHARDS.length];
+      shard.style.left = `${x}px`;
+      shard.style.top = `${y}px`;
+      document.body.appendChild(shard);
+
+      const angle = (Math.PI * 2 * i) / shardCount + (Math.random() * 0.4 - 0.2);
+      const dist = 32 + Math.random() * 34;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist + 14; // ligera caída gravitacional
+      const rot = (Math.random() * 360 - 180);
+
+      const anim = shard.animate([
+        { transform: 'translate(-50%, -50%) scale(1.1) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.3) rotate(${rot}deg)`, opacity: 0 }
+      ], {
+        duration: 450 + Math.random() * 200,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        fill: 'forwards'
+      });
+
+      anim.onfinish = () => shard.remove();
+    }
+  }
+
+  function createSnowflake({ left, topPct = -10, shakeDelay = 0, fallDelay = 0, fallDuration = 10, scale = 1, isSplit = false }) {
+    const flake = document.createElement('div');
+    flake.className = isSplit ? 'snowflake split-flake' : 'snowflake';
+    flake.style.left = `${Math.max(2, Math.min(96, left))}%`;
+    flake.style.top = `${topPct}%`;
+    flake.style.fontSize = `${(1.15 * scale).toFixed(2)}em`;
+    flake.style.animationDelay = `${shakeDelay}s`;
+    flake.style.animationDuration = `${2.5 + Math.random() * 1.2}s`;
+
+    const inner = document.createElement('div');
+    inner.className = 'inner';
+    inner.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    inner.style.animationDelay = `${fallDelay}s`;
+    inner.style.animationDuration = `${fallDuration}s`;
+
+    if (isSplit) {
+      inner.addEventListener('animationend', () => flake.remove());
+    }
+
+    inner.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      const rect = inner.getBoundingClientRect();
+      const clickX = e.clientX || (rect.left + rect.width / 2);
+      const clickY = e.clientY || (rect.top + rect.height / 2);
+
+      triggerExplosion(clickX, clickY);
+
+      // Si es un copo base, se reinicia arriba; si es dividido, se elimina
+      if (isSplit) {
+        flake.remove();
+      } else {
+        flake.style.left = `${4 + Math.random() * 90}%`;
+        inner.style.animation = 'none';
+        void inner.offsetWidth; // fuerza reflow para reiniciar caída
+        inner.style.animation = '';
+        inner.style.animationDelay = '0s';
+        inner.style.animationDuration = `${9 + Math.random() * 3}s`;
+      }
+
+      // Duplicación: divide el copo en 2 nuevos que caen desde el punto del clic
+      const currentCount = container.querySelectorAll('.snowflake').length;
+      if (currentCount < MAX_SNOWFLAKES) {
+        const originLeftPct = (clickX / window.innerWidth) * 100;
+        const originTopPct = (clickY / window.innerHeight) * 100;
+        const nextScale = Math.max(0.68, scale * 0.88);
+        const remainingRatio = Math.max(0.25, (110 - originTopPct) / 115);
+        const childDuration = Math.max(3.5, 9 * remainingRatio);
+
+        [-3.2, 3.2].forEach((offset, idx) => {
+          createSnowflake({
+            left: originLeftPct + offset + (Math.random() * 1.5 - 0.75),
+            topPct: originTopPct,
+            shakeDelay: idx * 0.4,
+            fallDelay: 0,
+            fallDuration: childDuration + Math.random() * 1.2,
+            scale: nextScale,
+            isSplit: true
+          });
+        });
+      }
+    });
+
+    flake.appendChild(inner);
+    container.appendChild(flake);
+  }
+
+  baseConfigs.forEach(cfg => createSnowflake(cfg));
+})();
+
 /* IDs y API */
 const API_KEY         = "AIzaSyCCBAapFj9Fd-8cOIfpDJxrOP__76zxAxM";
 const WEEKLY_SHEETID = "1xNrDZ6uXUS0XMU3033SALOPPORgyjQomH68W2GyTAUo";
@@ -583,7 +723,7 @@ function computeWeeklyTabName(){
 }
 
 const emoji=/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{1F900}-\u{1F9FF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
-function normName(s){ return (s||"").replace(emoji,"").normalize('NFD').replace(/[\u0300-\u{036f}]/g,"").replace(/[^\x20-\x7E]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase(); }
+function normName(s){ return (s||"").replace(emoji,"").normalize('NFD').replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7E]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase(); }
 function normID(s){ return (s||"").toString().trim(); }
 
 /* fetch con cache-busting */
@@ -768,6 +908,7 @@ async function updateData(){
   
   const totalToday = ALL_DATA.reduce((sum, p) => sum + (p.today || 0), 0);
   updateTotalDisplay(totalToday);
+  renderList(ALL_DATA);
 
   localStorage.setItem('leaderboardData', JSON.stringify(ALL_DATA));
 
@@ -791,7 +932,6 @@ function dismissFloatingWindow() {
 // Inicialización
 (async function init(){
   await updateData();
-  renderList(ALL_DATA); 
   setInterval(updateData, DAILY_REFRESH); 
 })();
 </script>
