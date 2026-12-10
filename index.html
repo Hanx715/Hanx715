@@ -58,6 +58,7 @@
     gap: 10px;
   }
   #dailyTotalDisplay{
+    position: relative;
     background: var(--glass-strong);
     padding: 8px 16px;
     border-radius: 10px;
@@ -82,6 +83,9 @@
   }
 
   h2{
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     margin:0;text-align:left;font-weight:900;letter-spacing:.3px;
     font-size:calc(4.0*var(--vh)); line-height:1.1;
     filter: drop-shadow(0 0 8px var(--neon-blue));
@@ -100,8 +104,119 @@
     box-shadow: 0 6px 16px rgba(0,0,0,.3) inset, 0 1px 0 rgba(255,255,255,.1);
   }
 
+  /* ===== ADORNOS NAVIDEÑOS PIXEL ART ===== */
+  .xmas-sprite {
+    image-rendering: pixelated;
+    pointer-events: none;
+    user-select: none;
+    z-index: 15;
+  }
+  .sprite-gorro {
+    position: absolute;
+    top: -16px;
+    left: -12px;
+    width: 34px;
+    height: auto;
+    transform: rotate(-18deg);
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+  }
+  .sprite-muerdago {
+    position: absolute;
+    top: -14px;
+    left: -16px;
+    width: 34px;
+    height: auto;
+    transform: rotate(-12deg);
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.8));
+  }
+  .sprite-muneco {
+    position: absolute;
+    top: -34px;
+    right: 14px;
+    width: 38px;
+    height: auto;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.8));
+  }
+  .sprite-galleta {
+    width: 36px;
+    height: auto;
+    align-self: center;
+    margin-bottom: -4px;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.85));
+    animation: cookieWiggle 3.5s ease-in-out infinite;
+  }
+  .sprite-taza {
+    width: 26px;
+    height: auto;
+    margin-right: 8px;
+    vertical-align: middle;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+  }
+  @keyframes cookieWiggle {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  /* ===== COPOS DE NIEVE ===== */
+  .snowflake {
+    color: #fff;
+    font-size: 1em;
+    font-family: Arial, sans-serif;
+    text-shadow: 0 0 5px #000;
+  }
+  .snowflake, .snowflake .inner {
+    animation-iteration-count: infinite;
+    animation-play-state: running;
+  }
+  @keyframes snowflakes-fall {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(110vh); }
+  }
+  @keyframes snowflakes-shake {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(80px); }
+  }
+  .snowflake {
+    position: fixed;
+    top: -10%;
+    z-index: 50;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+    pointer-events: none;
+    animation-name: snowflakes-shake;
+    animation-duration: 3s;
+    animation-timing-function: ease-in-out;
+  }
+  .snowflake .inner {
+    animation-duration: 10s;
+    animation-name: snowflakes-fall;
+    animation-timing-function: linear;
+  }
+  .snowflake:nth-of-type(12) { left: 1%; animation-delay: 0s; }
+  .snowflake:nth-of-type(12) .inner { animation-delay: 0s; }
+  .snowflake:first-of-type { left: 10%; animation-delay: 1s; }
+  .snowflake:first-of-type .inner, .snowflake:nth-of-type(8) .inner { animation-delay: 1s; }
+  .snowflake:nth-of-type(2) { left: 20%; animation-delay: .5s; }
+  .snowflake:nth-of-type(2) .inner, .snowflake:nth-of-type(6) .inner { animation-delay: 6s; }
+  .snowflake:nth-of-type(3) { left: 30%; animation-delay: 2s; }
+  .snowflake:nth-of-type(11) .inner, .snowflake:nth-of-type(3) .inner { animation-delay: 4s; }
+  .snowflake:nth-of-type(4) { left: 40%; animation-delay: 2s; }
+  .snowflake:nth-of-type(10) .inner, .snowflake:nth-of-type(4) .inner { animation-delay: 2s; }
+  .snowflake:nth-of-type(5) { left: 50%; animation-delay: 3s; }
+  .snowflake:nth-of-type(5) .inner { animation-delay: 8s; }
+  .snowflake:nth-of-type(6) { left: 60%; animation-delay: 2s; }
+  .snowflake:nth-of-type(7) { left: 70%; animation-delay: 1s; }
+  .snowflake:nth-of-type(7) .inner { animation-delay: 2.5s; }
+  .snowflake:nth-of-type(8) { left: 80%; animation-delay: 0s; }
+  .snowflake:nth-of-type(9) { left: 90%; animation-delay: 1.5s; }
+  .snowflake:nth-of-type(9) .inner { animation-delay: 3s; }
+  .snowflake:nth-of-type(10) { left: 25%; animation-delay: 0s; }
+  .snowflake:nth-of-type(11) { left: 65%; animation-delay: 2.5s; }
+
   /* TABLA */
-  .table-wrap{ flex:1; min-height:0; position:relative; }
+  .table-wrap{ flex:1; min-height:0; position:relative; margin-top: 8px; }
   table{
     width:100%;
     min-width: 500px;
@@ -295,9 +410,13 @@
   @media (max-width: 768px) {
     #board { padding: 15px; gap: 10px; }
     .top-header-flex { flex-direction: column; align-items: stretch; }
-    #dailyTotalDisplay { width: 100%; text-align: center; margin-top: 10px; }
+    #dailyTotalDisplay { width: 100%; text-align: center; margin-top: 10px; box-sizing: border-box; }
     .chips { margin-top: 10px; }
-    h2 { text-align: center; font-size: 3em; }
+    h2 { justify-content: center; text-align: center; font-size: 3em; align-self: center; }
+    .sprite-gorro { top: -12px; left: -10px; width: 28px; }
+    .sprite-muerdago { top: -10px; left: 8px; width: 28px; }
+    .sprite-muneco { display: none; }
+    .sprite-galleta { width: 30px; }
     table { table-layout: auto; min-width: unset; border-spacing: 0; }
     thead { display: none; }
     tbody, tr, td { display: block; width: 100%; }
@@ -334,10 +453,31 @@
 </style>
 </head>
 <body>
+
+<!-- EFECTO DE NIEVE CAYENDO -->
+<div class="snowflakes" aria-hidden="true">
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+  <div class="snowflake"><div class="inner">❅</div></div>
+</div>
+
 <div id='board'>
   <div class='top-header-flex'> 
-    <h2>🏁 Leaderboard</h2>
+    <h2>
+      <img src="./img/gorro.png" alt="" class="xmas-sprite sprite-gorro"/>
+      🏁 Leaderboard
+    </h2>
     <div id='dailyTotalDisplay'>
+      <img src="./img/muerdago.png" alt="" class="xmas-sprite sprite-muerdago"/>
       <div class='label'>Total Diario (Today)</div>
       <div class='value' id='totalTodayValue'>0</div>
     </div>
@@ -349,6 +489,7 @@
   </div>
 
   <div class='table-wrap'>
+    <img src="./img/muneco.png" alt="" class="xmas-sprite sprite-muneco"/>
     <table id='tbl'>
       <thead>
         <tr>
@@ -369,12 +510,15 @@
   </div>
 
   <div id='meta'>
+    <img src="./img/taza.png" alt="" class="xmas-sprite sprite-taza"/>
     <div id='diag'>Loading…</div>
   </div>
 </div>
 
 <div id="action-fab-container" style="position: fixed; bottom: 25px; right: 25px; display: flex; flex-direction: column; gap: 15px; z-index: 100;">
   
+  <img src="./img/galleta.png" alt="" class="xmas-sprite sprite-galleta"/>
+
   <!-- BOTÓN: EL CUADRILÁTERO -->
   <div onclick="launchFloatingWindow('comparador.html', '⚔️ El Cuadrilátero — Cara a Cara')" class="fab-btn" title="Comparar Agentes (Cuadrilátero)">
     ⚔️
@@ -439,7 +583,7 @@ function computeWeeklyTabName(){
 }
 
 const emoji=/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{1F900}-\u{1F9FF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
-function normName(s){ return (s||"").replace(emoji,"").normalize('NFD').replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7E]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase(); }
+function normName(s){ return (s||"").replace(emoji,"").normalize('NFD').replace(/[\u0300-\u{036f}]/g,"").replace(/[^\x20-\x7E]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase(); }
 function normID(s){ return (s||"").toString().trim(); }
 
 /* fetch con cache-busting */
