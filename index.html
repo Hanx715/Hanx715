@@ -975,7 +975,12 @@ async function readWeeklyTab(weeklyTab){
 function fmtDailyTab(dt){ const m=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:TIMEZONE}).format(dt); const dd=new Intl.DateTimeFormat('en-US',{day:'2-digit',timeZone:TIMEZONE}).format(dt); return `${m} ${dd}`; }
 function getDailyTabCandidates(){
   const url=new URL(window.location.href); const o=url.searchParams.get('dailyTab'); if(o) return [o];
-  const now=getLocalDate(); const y=new Date(now.getTime()-86400000); return [fmtDailyTab(now), fmtDailyTab(y)];
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:TIMEZONE,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const part=type=>Number(parts.find(p=>p.type===type).value);
+  // Convert the Tijuana calendar date to UTC midnight, not a second time-zone conversion.
+  const day=Date.UTC(part('year'),part('month')-1,part('day'));
+  const label=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'2-digit'});
+  return [label.format(day),label.format(day-86400000)];
 }
 async function readDailyApproved(){
   const rangesFor=tab=>([`${tab}!A2:A70`,`${tab}!B2:B70`,`${tab}!C2:C70`,`${tab}!E2:E70`,`${tab}!F2:F70`,`${tab}!G2:G70`].map(encodeURIComponent));
