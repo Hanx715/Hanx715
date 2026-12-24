@@ -31,15 +31,39 @@
     overflow-x: hidden;
     overflow-y: auto;
   }
-  body::before, body::after{
-    content:""; position:fixed; inset:-20%;
-    background: radial-gradient(40% 40% at 20% 20%, var(--glow-blue), transparent),
-                radial-gradient(35% 35% at 80% 10%, rgba(255,255,255,.20), transparent),
-                radial-gradient(30% 30% at 50% 90%, var(--glow-purple), transparent);
-    z-index:0; pointer-events:none; mix-blend-mode:lighten; animation:float 22s linear infinite;
+  /* ===== AMBIENTE HIPNÓTICO =====
+     Una capa decorativa sin capturar clics; el ranking conserva su contraste. */
+  #ambient-background {
+    display:none; position:fixed; inset:0; z-index:0;
+    pointer-events:none; overflow:hidden; contain:strict; isolation:isolate;
+    --ambient-hue:218; --ambient-secondary:268; --ambient-x:30%; --ambient-y:20%;
+    --ambient-angle:140deg;
+    background:
+      radial-gradient(ellipse at var(--ambient-x) var(--ambient-y),
+        hsl(var(--ambient-hue) 75% 16% / .62), transparent 74%),
+      linear-gradient(var(--ambient-angle), #0a0a0a 10%, hsl(var(--ambient-secondary) 56% 10%) 95%);
   }
-  body::after{ animation-direction:reverse; animation-duration:27s; opacity:.7; }
-  @keyframes float{ 0%{transform:translate3d(0,0,0)} 50%{transform:translate3d(2%, -2%, 0)} 100%{transform:translate3d(0,0,0)} }
+  body.ambient-enabled #ambient-background { display:block; }
+  body.ambient-enabled #board { background:linear-gradient(180deg, rgba(10,10,10,.14), rgba(10,10,10,.30)); }
+  .ambient-aurora {
+    position:absolute; width:72%; height:76%; border-radius:50%; opacity:.72;
+    transition:opacity 8s ease-in-out; will-change:transform;
+    /* El degradado ya difumina los bordes: evita filtros blur gigantes por cuadro. */
+  }
+  .ambient-aurora.one {
+    left:-11%; top:-16%;
+    background:radial-gradient(ellipse at center, hsl(var(--ambient-hue) 90% 48% / .20), transparent 67%);
+  }
+  .ambient-aurora.two {
+    right:-13%; bottom:-17%;
+    background:radial-gradient(ellipse at center, hsl(var(--ambient-secondary) 84% 45% / .17), transparent 68%);
+  }
+  #ambient-background.ambient-celebrate .ambient-aurora { opacity:1; }
+  #ambient-constellation { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-aurora { transition:none; will-change:auto; }
+    #ambient-constellation { display:none; }
+  }
 
   #board{
     position:relative; z-index:1;
@@ -491,6 +515,13 @@
 </head>
 <body>
 
+<!-- Ambiente decorativo: separado de datos, nieve y controles. -->
+<div id="ambient-background" aria-hidden="true">
+  <div class="ambient-aurora one"></div>
+  <div class="ambient-aurora two"></div>
+  <canvas id="ambient-constellation"></canvas>
+</div>
+
 <!-- CONTENEDOR DE NIEVE INTERACTIVA -->
 <div id="snowflakes-container" class="snowflakes" aria-hidden="true"></div>
 
@@ -569,6 +600,170 @@
   </div>
 </div>
 
+<script>
+/* ===== AMBIENTE HIPNÓTICO | sin librerías ni peticiones adicionales ===== */
+(function initAmbientBackground() {
+  const layer = document.getElementById('ambient-background');
+  if (!layer) return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('ambient') === 'off') return;
+  // 0 = sin celebración hasta que se defina la meta real del equipo.
+  // Puede configurarse en el enlace con ?ambientGoal=100 (ejemplo).
+  const DEFAULT_TEAM_GOAL = 0;
+  const goal = params.has('ambientGoal') ? Number(params.get('ambientGoal')) : DEFAULT_TEAM_GOAL;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const coarse = window.matchMedia('(pointer: coarse)');
+  const clock = new Intl.DateTimeFormat('en-US', {
+    timeZone:'America/Tijuana', year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+  });
+  const canvas = document.getElementById('ambient-constellation');
+  const ctx = canvas && canvas.getContext('2d');
+  const auroras = [...layer.querySelectorAll('.ambient-aurora')];
+  const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+  const MAX_NODES = 40;
+  const STEP = 125; // 8 cuadros/segundo: suficientes para estas derivas.
+  let w = 1, h = 1, nodes = [], pointer = null;
+  let timer = null, previous = 0, minuteKey = '', paletteEpochMinute = -1, phase = 0, pulseUntil = 0;
+  let resizeNeeded = true, celebratedKey = '';
+  const twilight = () => {
+    const parts = Object.fromEntries(clock.formatToParts(new Date()).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+    return {day:parts.year+'-'+parts.month+'-'+parts.day, minute:Number(parts.hour)*60+Number(parts.minute)};
+  };
+  function updatePalette(local) {
+    const key = local.day+':'+local.minute;
+    if (key === minuteKey) return;
+    minuteKey = key;
+    // Enfriar por la mañana; transitar de índigo/cian a ámbar nocturno.
+    const t = clamp((local.minute-11*60)/(8*60),0,1);
+    const smooth = t*t*(3-2*t);
+    const hue = Math.round((218 + (396-218)*smooth)%360);
+    const secondary = Math.round(269 + (320-269)*smooth);
+    const angle = local.minute/1440*Math.PI*2;
+    const set = (key,value)=>layer.style.setProperty(key,String(value));
+    set('--ambient-hue',hue); set('--ambient-secondary',secondary);
+    set('--ambient-x',(50+23*Math.cos(angle)).toFixed(2)+'%');
+    set('--ambient-y',(35+17*Math.sin(angle)).toFixed(2)+'%');
+    set('--ambient-angle',(100+local.minute/1440*360).toFixed(2)+'deg');
+  }
+  function newNode() {
+    return {x:Math.random()*w,y:Math.random()*h, vx:(Math.random()-.5)*.85,
+      vy:(Math.random()-.5)*.85,r:1+Math.random()*.75};
+  }
+  function resize() {
+    if (!ctx) return;
+    const oldW=w, oldH=h;
+    w=Math.max(1,window.innerWidth); h=Math.max(1,window.innerHeight);
+    const resolution=Math.min(1,1280/w,720/h);
+    canvas.width=Math.max(1,Math.round(w*resolution));
+    canvas.height=Math.max(1,Math.round(h*resolution));
+    ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+    const count=Math.min(MAX_NODES,Math.max(14,Math.round(w*h/45000)));
+    nodes.forEach(n=>{n.x=n.x/oldW*w;n.y=n.y/oldH*h;});
+    nodes.length=Math.min(nodes.length,count);
+    while(nodes.length<count) nodes.push(newNode());
+    resizeNeeded=false;
+  }
+  function draw(dt) {
+    if (!ctx) return;
+    if (resizeNeeded) resize();
+    ctx.clearRect(0,0,w,h);
+    const cursor = pointer && performance.now()-pointer.at<2500 ? pointer : null;
+    const radius=clamp(Math.min(w,h)*.19,80,170), radius2=radius*radius;
+    for(const n of nodes) {
+      n.x+=n.vx*dt; n.y+=n.vy*dt;
+      if(cursor) {
+        const dx=cursor.x-n.x,dy=cursor.y-n.y,d2=dx*dx+dy*dy;
+        if(d2<radius2 && d2>1) {
+          const pull=(1-Math.sqrt(d2)/radius)*.004*dt;
+          n.x+=dx*pull; n.y+=dy*pull;
+        }
+      }
+      if(n.x<=0||n.x>=w) {n.x=clamp(n.x,0,w);n.vx=-n.vx;}
+      if(n.y<=0||n.y>=h) {n.y=clamp(n.y,0,h);n.vy=-n.vy;}
+    }
+    const link=(a,b,alpha)=>{
+      ctx.strokeStyle='rgba(153,205,255,'+alpha.toFixed(3)+')';
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    };
+    ctx.lineWidth=.8;
+    for(let i=0;i<nodes.length;i++) {
+      const a=nodes[i];
+      for(let j=i+1;j<nodes.length;j++) {
+        const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+        if(d2<radius2) link(a,b,.10*(1-Math.sqrt(d2)/radius));
+      }
+      if(cursor) {
+        const dx=a.x-cursor.x,dy=a.y-cursor.y,d2=dx*dx+dy*dy;
+        if(d2<radius2) link(a,cursor,.15*(1-Math.sqrt(d2)/radius));
+      }
+    }
+    ctx.fillStyle='rgba(211,231,255,.15)';
+    for(const n of nodes) {
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();
+    }
+  }
+  function stop() {
+    if(timer!==null) clearTimeout(timer);
+    timer=null; previous=0; pointer=null;
+  }
+  function tick() {
+    timer=null;
+    if(document.hidden||reduced.matches) {stop();return;}
+    const start=performance.now(),dt=previous?Math.min((start-previous)/1000,2):0;
+    previous=start;
+    // La paleta cambia sólo cuando cambia el minuto local.
+    const epochMinute=Math.floor(Date.now()/60000);
+    if(epochMinute!==paletteEpochMinute) {
+      paletteEpochMinute=epochMinute;
+      updatePalette(twilight());
+    }
+    const celebrating=start<pulseUntil;
+    layer.classList.toggle('ambient-celebrate',celebrating);
+    phase+=dt;
+    auroras.forEach((el,i)=>{
+      const angle=phase*Math.PI*2/(i===0?108:118)+(i===0?0:2.2);
+      el.style.transform='translate3d('+(4*Math.cos(angle)).toFixed(2)+'%, '+
+        (3*Math.sin(angle)).toFixed(2)+'%, 0)';
+    });
+    draw(dt);
+    // Ajuste adaptativo: si la composición cuesta más, se dibujan menos cuadros.
+    const work=performance.now()-start;
+    timer=setTimeout(tick,Math.max(STEP,work*60)-work);
+  }
+  function syncMotion() {
+    stop();
+    if(document.hidden) return;
+    updatePalette(twilight());
+    if(reduced.matches) {
+      layer.classList.remove('ambient-celebrate');
+      auroras.forEach(el=>{el.style.transform='none';});
+      return;
+    }
+    resizeNeeded=true;
+    tick();
+  }
+  window.addEventListener('pointermove',e=>{
+    if(!coarse.matches&&!reduced.matches&&!document.hidden&&e.pointerType!=='touch')
+      pointer={x:e.clientX,y:e.clientY,at:performance.now()};
+  },{passive:true});
+  window.addEventListener('pointerout',e=>{if(!e.relatedTarget)pointer=null;},{passive:true});
+  window.addEventListener('blur',()=>{pointer=null;});
+  window.addEventListener('resize',()=>{resizeNeeded=true;},{passive:true});
+  document.addEventListener('visibilitychange',syncMotion);
+  reduced.addEventListener('change',syncMotion);
+  window.addEventListener('leaderboard:daily-total',e=>{
+    const total=e.detail?.total;
+    if(!e.detail?.current||!Number.isFinite(total)||!Number.isFinite(goal)||goal<=0||total<goal||document.hidden||reduced.matches) return;
+    const key='ambient-goal:'+twilight().day+':'+goal;
+    if(celebratedKey===key) return;
+    try {if(sessionStorage.getItem(key))return; sessionStorage.setItem(key,'1');} catch(_) {}
+    celebratedKey=key; pulseUntil=performance.now()+60000;
+  });
+  document.body.classList.add('ambient-enabled');
+  syncMotion();
+})();
+</script>
 <script>
 function setVHVar(){ const vh=window.innerHeight*0.01; document.documentElement.style.setProperty('--vh', `${vh}px`); }
 setVHVar(); window.addEventListener('resize', setVHVar);
@@ -1111,6 +1306,11 @@ async function updateData(){
   
   const totalToday = ALL_DATA.reduce((sum, p) => sum + (p.today || 0), 0);
   updateTotalDisplay(totalToday);
+  // La celebración no altera el ranking y no usa resultados de una pestaña de respaldo.
+  window.dispatchEvent(new CustomEvent('leaderboard:daily-total', {detail:{
+    total:totalToday,
+    current:dailyData.tab===fmtDailyTab(new Date()) && (dailyData.mapByName.size>0 || dailyData.mapByID.size>0)
+  }}));
 
   if (isPhysicsActive) {
     pendingRenderDuringPhysics = true;
