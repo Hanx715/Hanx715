@@ -526,6 +526,57 @@
   @keyframes xmasDodgeHit{0%{transform:translateX(0) rotate(0)}18%{transform:translateX(-5px) rotate(-13deg)}37%{transform:translateX(5px) rotate(13deg)}55%{transform:translateX(-3px) rotate(-7deg)}100%{transform:translateX(0) rotate(0)}}
   @keyframes xmasDodgeRing{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.8);opacity:0}}
   @media(prefers-reduced-motion:reduce){.xmas-dodge-hit .xmas-dodge-image,.xmas-dodge-hit::before{animation:none;}.xmas-dodge-hit::before{opacity:.65;}}
+
+  /* ===== AÑO NUEVO 2027 · decoración temporal, independiente del ranking ===== */
+  [data-newyear-2027][hidden] { display:none !important; }
+  #newyear-fireworks {
+    position:fixed; inset:0; z-index:-1; overflow:hidden;
+    pointer-events:none; contain:strict;
+    --ny-scale:1;
+  }
+  .newyear-chip {
+    color:#ffe7a4; border-color:rgba(255,218,135,.56);
+    background:linear-gradient(115deg,rgba(91,55,12,.55),rgba(40,23,56,.78));
+    box-shadow:0 0 12px rgba(255,210,123,.16),0 1px 0 rgba(255,255,255,.10) inset;
+    letter-spacing:.075em; white-space:nowrap;
+  }
+  .newyear-signature {
+    flex:none; margin-inline-start:auto; padding-inline-start:12px;
+    color:#efd196; font-size:.85em; letter-spacing:.14em; white-space:nowrap;
+    text-shadow:0 0 8px rgba(255,211,140,.38);
+  }
+  .newyear-burst {
+    position:absolute; width:3px; height:3px; border-radius:50%;
+    background:var(--spark-a);
+    color:var(--spark-a);
+    /* Una sola capa de chispas; expansión suave, sin destellos de pantalla completa. */
+    box-shadow:
+      0 -61px 1px var(--spark-a), 31px -53px 1px var(--spark-b),
+      54px -30px 1px var(--spark-c), 63px 0 1px var(--spark-a),
+      54px 30px 1px var(--spark-b), 31px 53px 1px var(--spark-c),
+      0 61px 1px var(--spark-a), -31px 53px 1px var(--spark-b),
+      -54px 30px 1px var(--spark-c), -63px 0 1px var(--spark-a),
+      -54px -30px 1px var(--spark-b), -31px -53px 1px var(--spark-c),
+      20px -24px 1px var(--spark-a), 26px 15px 1px var(--spark-b),
+      -18px 25px 1px var(--spark-a), -26px -14px 1px var(--spark-c);
+    animation:newyearBloom 2s cubic-bezier(.13,.72,.25,1) both;
+    pointer-events:none;
+  }
+  @keyframes newyearBloom {
+    0% { opacity:0; transform:translate(-50%,-50%) scale(.08); }
+    18% { opacity:.78; }
+    48% { opacity:.47; }
+    100% { opacity:0; transform:translate(-50%,-50%) scale(var(--ny-scale)); }
+  }
+  @media(max-width:768px) {
+    #newyear-fireworks { --ny-scale:.74; }
+    .newyear-signature { padding-inline-start:6px; font-size:.78em; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    #newyear-fireworks { display:none !important; }
+    .newyear-burst { animation:none; }
+  }
+
 </style>
 </head>
 <body>
@@ -541,6 +592,7 @@
 <div id="snowflakes-container" class="snowflakes" aria-hidden="true"></div>
 
 <div id='board'>
+  <div id="newyear-fireworks" data-newyear-2027 hidden aria-hidden="true"></div>
   <div class='top-header-flex'> 
     <h2>
       <img src="./img/gorro.png" alt="" class="xmas-sprite sprite-gorro"/>
@@ -556,6 +608,7 @@
   <div class='chips'>
     <div id='chipWeekly' class='chip'>Week: —</div>
     <div id='chipDaily' class='chip'>Daily: —</div>
+    <div class="chip newyear-chip" data-newyear-2027 hidden>✦ Happy New Year 2027 ✦</div>
   </div>
 
   <div class='table-wrap'>
@@ -582,6 +635,7 @@
   <div id='meta'>
     <img src="./img/taza.png" alt="" class="xmas-sprite sprite-taza"/>
     <div id='diag'>Loading…</div>
+    <span class="newyear-signature" data-newyear-2027 hidden>✦ 2027</span>
   </div>
 </div>
 
@@ -615,6 +669,63 @@
   </div>
 </div>
 
+<script>
+/* ===== AÑO NUEVO 2027: 26 de diciembre–3 de enero, hora de Ensenada ===== */
+(function initNewYear2027() {
+  const layer=document.getElementById('newyear-fireworks');
+  if(!layer)return;
+  const decorations=[...document.querySelectorAll('[data-newyear-2027]')];
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clock=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Tijuana',year:'numeric',month:'2-digit',day:'2-digit'});
+  const palettes=[['#ffe4a3','#ffb861','#e5cdff'],['#b9f5ff','#71c9ff','#ffe2a2'],['#ffb7db','#ffd18e','#f2d5ff']];
+  const START='2026-12-26', END='2027-01-03';
+  let dayTimer=null, burstTimer=null;
+  let serial=0;
+  function localDay(now=new Date()){
+    const p=Object.fromEntries(clock.formatToParts(now).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+    return p.year+'-'+p.month+'-'+p.day;
+  }
+  function active(now=new Date()){const day=localDay(now);return day>=START&&day<=END;}
+  function clearBursts(){
+    if(burstTimer!==null)clearTimeout(burstTimer);
+    burstTimer=null;layer.replaceChildren();
+  }
+  function showBurst(){
+    burstTimer=null;
+    if(document.hidden||reduced.matches||!active()){clearBursts();return;}
+    layer.replaceChildren();
+    const particle=document.createElement('div');
+    particle.className='newyear-burst';
+    const right=(serial++%2)===1;
+    const colors=palettes[Math.floor(Math.random()*palettes.length)];
+    particle.style.left=(right?83+Math.random()*7:10+Math.random()*7)+'%';
+    particle.style.top=(serial%3===0?66+Math.random()*13:11+Math.random()*14)+'%';
+    particle.style.setProperty('--spark-a',colors[0]);
+    particle.style.setProperty('--spark-b',colors[1]);
+    particle.style.setProperty('--spark-c',colors[2]);
+    particle.addEventListener('animationend',()=>particle.remove(),{once:true});
+    layer.appendChild(particle);
+    // Un solo estallido a la vez; no hay bucle por cuadro ni carga de red.
+    burstTimer=setTimeout(showBurst,14000+Math.random()*8000);
+  }
+  function sync(){
+    if(dayTimer!==null)clearTimeout(dayTimer);
+    dayTimer=null;
+    if(document.hidden){clearBursts();return;}
+    const day=localDay(), seasonal=day>=START&&day<=END;
+    decorations.forEach(el=>{el.hidden=!seasonal;});
+    if(seasonal&&!reduced.matches){
+      if(burstTimer===null)burstTimer=setTimeout(showBurst,1200);
+    }else clearBursts();
+    // Se actualiza aun si el tablero queda abierto durante el cambio de fecha.
+    if(day<=END)dayTimer=setTimeout(sync,60000);
+  }
+  document.addEventListener('visibilitychange',sync);
+  if(reduced.addEventListener)reduced.addEventListener('change',sync);
+  else if(reduced.addListener)reduced.addListener(sync);
+  sync();
+})();
+</script>
 <script>
 /* ===== AMBIENTE HIPNÓTICO | sin librerías ni peticiones adicionales ===== */
 (function initAmbientBackground() {
