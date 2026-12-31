@@ -2,7 +2,7 @@
  * Arte: recorte y reescalado del spritesheet extendido original aprobado.
  * Atlas WebP RGBA autónomo: 8 columnas x 7 filas (72 x 78 píxeles/celda).
  * Filas: reposo, carrera derecha/izquierda, saludo, salto, dos filas de miradas.
- * No accede a datos ni altera controles o resultados del tablero.
+ * Caricias y expresiones locales; no accede a datos ni altera controles o resultados del tablero.
  */
 (function () {
   'use strict';
@@ -28,10 +28,40 @@
         position:fixed; z-index:80; top:0; left:0;
       }
       #amber-owl.amber-owl-held{cursor:grabbing;}
+      #amber-owl:focus-visible{
+        outline:2px solid #fbd58b; outline-offset:2px; border-radius:12px;
+      }
+      .amber-owl-reaction{
+        position:absolute; right:-2px; top:1px; z-index:1; pointer-events:none;
+        color:#ffd278; font:700 clamp(15px,2.1vh,21px)/1 system-ui,sans-serif;
+        text-shadow:0 1px 4px #080910,0 0 9px rgba(255,192,75,.7);
+        white-space:nowrap; animation:amberPetFloat 1.25s ease-out both;
+      }
+      .amber-owl-reaction[hidden]{display:none!important;}
+      #amber-owl.amber-owl-magic::before{
+        content:''; position:absolute; inset:2px; border-radius:50%;
+        border:1px solid rgba(255,209,122,.75);
+        box-shadow:0 0 9px #ffc46f,inset 0 0 10px rgba(91,255,196,.4);
+        pointer-events:none; animation:amberPetAura 1.4s ease-out both;
+      }
+      #amber-owl.amber-owl-magic .amber-owl-reaction{color:#b8ffe4;}
+      @keyframes amberPetFloat {
+        0%{opacity:0;transform:translate(0,6px)}
+        18%,60%{opacity:1;transform:translate(3px,0)}
+        100%{opacity:0;transform:translate(7px,-9px)}
+      }
+      @keyframes amberPetAura {
+        0%{opacity:0;transform:scale(.86)}
+        22%,55%{opacity:.8;transform:scale(1)}
+        100%{opacity:0;transform:scale(1.08)}
+      }
       @media(max-width:768px){
         .amber-owl-perch{ width:100%; flex:0 0 auto; height:clamp(47px,6.8vh,64px); }
       }
-      @media(prefers-reduced-motion:reduce){#amber-owl{transition:none!important;}}
+      @media(prefers-reduced-motion:reduce){
+        #amber-owl{transition:none!important;}
+        .amber-owl-reaction,#amber-owl.amber-owl-magic::before{animation:none!important;opacity:1;}
+      }
     `;
     document.head.appendChild(css);
     const lane=document.createElement('div');
@@ -39,19 +69,69 @@
     lane.id='amber-owl-perch';
     const owl=document.createElement('div');
     owl.id='amber-owl';
-    owl.setAttribute('role','img');
-    owl.setAttribute('aria-label','Búho de Ámbar, mascota decorativa; puedes arrastrarlo');
-    owl.title='Búho de Ámbar · arrástrame';
+    owl.setAttribute('role','button');
+    owl.tabIndex=0;
+    owl.setAttribute('aria-label','Búho de Ámbar. Toca para acariciarlo o arrastra para moverlo.');
+    owl.title='Búho de Ámbar · acaríciame o arrástrame';
+    const effect=document.createElement('span');
+    effect.className='amber-owl-reaction';
+    effect.setAttribute('aria-hidden','true');
+    effect.hidden=true;
+    owl.appendChild(effect);
     const image=new Image();
     let ready=false,loop=null,returnTimer=null,drag=null,floating=false,disabled=false,initialized=false;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const modal=document.getElementById('cyber-modal');
-    const games=[document.getElementById('easter-cookie'),document.getElementById('easter-snowman')].filter(Boolean);
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const now=()=>performance.now();
     const rand=(a,b)=>a+(b-a)*Math.random();
     let x=0,target=0,nextMove=0,phase='idle',phaseAt=0,lastTick=0,look=null,priorFrame='';
     let liftedX=0,liftedY=0;
+    let reaction=null,reactionTimer=null,lastTap=-Infinity,taps=0,lastReaction='';
+    // Frames válidos del atlas original: reposo (incluye parpadeo), saludo, salto y miradas.
+    const reactions={
+      wave:{ms:1180,glyph:'✧',frames:[[3,0],[3,1],[3,2],[3,3],[3,1],[3,2],[3,3]]},
+      hop:{ms:1100,glyph:'✦',frames:[[4,0],[4,1],[4,2],[4,3],[4,4],[4,0]]},
+      curious:{ms:1250,glyph:'?',frames:[[5,2],[5,1],[5,0],[6,7],[6,6],[0,6]]},
+      sleepy:{ms:1450,glyph:'zZ',frames:[[0,2],[0,3],[0,3],[0,3],[0,3],[0,4]]},
+      cuddle:{ms:1500,glyph:'♥',frames:[[0,2],[0,3],[0,3],[0,4],[3,1],[3,2],[0,6]]},
+      magic:{ms:1450,glyph:'✧✦',frames:[[4,1],[4,2],[4,3],[4,3],[4,2],[4,4],[0,6]]}
+    };
+    function clearReaction(){
+      if(reactionTimer!==null)clearTimeout(reactionTimer);
+      reactionTimer=null;reaction=null;effect.hidden=true;
+      owl.classList.remove('amber-owl-magic');owl.removeAttribute('data-reaction');
+    }
+    function renderReaction(t=now()){
+      if(!reaction)return;
+      const info=reactions[reaction.kind],frames=info.frames;
+      const i=reduced.matches?Math.floor(frames.length/2):Math.min(frames.length-1,Math.floor((t-reaction.at)/info.ms*frames.length));
+      frame(...frames[Math.max(0,i)]);
+    }
+    function pet(){
+      if(!ready||disabled||document.hidden||drag)return;
+      const t=now();
+      if(t-lastTap<100)return;
+      taps=t-lastTap<2100?taps+1:1;lastTap=t;
+      const common=['wave','hop','curious','sleepy','cuddle'].filter(k=>k!==lastReaction);
+      let kind;
+      if(taps>=3){kind='cuddle';taps=0;}
+      else if(Math.random()<.055&&lastReaction!=='magic')kind='magic';
+      else kind=common[Math.floor(Math.random()*common.length)];
+      clearReaction();lastReaction=kind;
+      const info=reactions[kind];
+      reaction={kind,at:t};phase='reaction';phaseAt=t;
+      owl.setAttribute('data-reaction',kind);
+      effect.textContent=info.glyph;
+      // Reinicia la animación incluso si la caricia anterior aún era visible.
+      void effect.offsetWidth;
+      effect.hidden=false;
+      if(kind==='magic')owl.classList.add('amber-owl-magic');
+      renderReaction(t);
+      // Un solo efecto activo. No se guarda historial ni se acumulan recompensas.
+      reactionTimer=setTimeout(()=>{clearReaction();idle(rand(7000,13000));staticPose();},info.ms);
+      if(!reduced.matches){stopLoop();lastTick=t;loop=setTimeout(tick,100);}
+    }
     function frame(row,col) {
       const key=row+':'+col;
       if(key===priorFrame)return;
@@ -92,8 +172,7 @@
     }
     function stopLoop(){if(loop!==null)clearTimeout(loop);loop=null;lastTick=0;}
     function blocked() {
-      return (modal&&getComputedStyle(modal).display!=='none') ||
-        games.some(el=>el.style.visibility==='hidden');
+      return !!(modal&&getComputedStyle(modal).display!=='none');
     }
     function abortDrag() {
       const old=drag;drag=null;owl.classList.remove('amber-owl-held');
@@ -104,11 +183,11 @@
       stopLoop();
       disabled=!!blocked();
       if(disabled||document.hidden) {
-        clearReturn();abortDrag();staticPose();owl.style.visibility='hidden';
+        clearReturn();clearReaction();abortDrag();staticPose();owl.style.visibility='hidden';
         return;
       }
       if(!floating)position();
-      if(reduced.matches){staticPose();return;}
+      if(reduced.matches){if(reaction)renderReaction();else staticPose();return;}
       lastTick=now();loop=setTimeout(tick,160);
     }
     function decorations() {
@@ -141,7 +220,9 @@
       if(document.hidden||disabled||reduced.matches)return;
       const t=now(),dt=lastTick?Math.min(0.23,(t-lastTick)/1000):0;lastTick=t;
       if(!drag) {
-        if(floating) {
+        if(reaction) {
+          renderReaction(t);
+        } else if(floating) {
           if(!inspectTarget())staticPose();
         } else if(phase==='walk') {
           target=clamp(target,0,maxX());
@@ -159,7 +240,7 @@
         } else if(t>=nextMove) chooseTarget();
         else if(!inspectTarget())frame(0,Math.floor((t-phaseAt)/270)%6);
       }
-      loop=setTimeout(tick,phase==='walk'||phase==='wave'?105:230);
+      loop=setTimeout(tick,reaction||phase==='walk'||phase==='wave'?105:230);
     }
     function clampLift(px,py) {
       liftedX=clamp(px,0,Math.max(0,document.documentElement.clientWidth-owl.offsetWidth));
@@ -169,7 +250,7 @@
     function safeRest() {
       const r=owl.getBoundingClientRect();
       const overlaps=q=>q.width&&q.height&&r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top;
-      const hazards=document.querySelectorAll('h2,#dailyTotalDisplay,.chips,#tbl,#meta,#action-fab-container,#easter-snowman,#easter-cookie');
+      const hazards=document.querySelectorAll('h2,#dailyTotalDisplay,.chips,#tbl,#meta,#action-fab-container');
       return !Array.from(hazards).some(el=>overlaps(el.getBoundingClientRect()));
     }
     function pointerDown(e) {
@@ -189,7 +270,9 @@
     function pointerMove(e) {
       if(!drag||drag.id!==e.pointerId)return;
       e.preventDefault();e.stopPropagation();
-      if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5)drag.moved=true;
+      if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>5){
+        drag.moved=true;clearReaction();taps=0;lastTap=-Infinity;
+      }
       const dx=e.clientX-drag.ox-liftedX,dy=e.clientY-drag.oy-liftedY;
       clampLift(e.clientX-drag.ox,e.clientY-drag.oy);
       if(!reduced.matches)face(dx,dy);
@@ -204,7 +287,7 @@
       const inLane=liftedY>=laneRect.top-4 && liftedY+owl.offsetHeight<=laneRect.bottom+4;
       if(e.type!=='pointerup'||!old.moved||inLane||!safeRest()) {
         dock(center);
-        if(e.type==='pointerup'&&!old.moved&&!reduced.matches){phase='wave';phaseAt=now();}
+        if(e.type==='pointerup'&&!old.moved){pet();}
       } else {
         // A safe drop stays for 3.2s, then returns to the nearest place on the perch.
         staticPose();returnTimer=setTimeout(()=>dock(center),3200);
@@ -219,6 +302,11 @@
       }
     }
     owl.addEventListener('pointerdown',pointerDown);
+    owl.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)pet();}
+    });
+    // Clic sintético de tecnologías de asistencia; el puntero ya activa en pointerup.
+    owl.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0){e.preventDefault();pet();}});
     // Window listeners cover the rare browser where pointer capture cannot be set.
     window.addEventListener('pointermove',e=>{
       if(drag)pointerMove(e);
@@ -234,14 +322,13 @@
     },{passive:true});
     window.addEventListener('blur',()=>{if(drag)abortDrag();});
     document.addEventListener('visibilitychange',sync);
-    window.addEventListener('pagehide',()=>{stopLoop();clearReturn();abortDrag();});
+    window.addEventListener('pagehide',()=>{stopLoop();clearReturn();clearReaction();abortDrag();});
     window.addEventListener('pageshow',sync);
     if(reduced.addEventListener)reduced.addEventListener('change',sync);
     else if(reduced.addListener)reduced.addListener(sync);
     if(typeof MutationObserver==='function'){
       const ob=new MutationObserver(sync);
       if(modal)ob.observe(modal,{attributes:true,attributeFilter:['style','class','hidden']});
-      games.forEach(el=>ob.observe(el,{attributes:true,attributeFilter:['style']}));
     }
     if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(lane);
     owl.style.visibility='hidden';
