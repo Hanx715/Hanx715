@@ -101,12 +101,12 @@
     let liftedX=0,liftedY=0;
     let tour=null, nextTour=now()+rand(7000,9000), tourIndex=0, nextSpeech=0, speechTimer=null, layoutTimer=null;
     const recentNames=new Set();
-    const prefix=/^\s*(?:(?:NCR|MEX[\s._-]*ENS?)\b)[\s:._|/–—-]*/iu;
+    const prefix=/^\s*(?:(?:NCR|ENS[\s._-]*CR|MEX[\s._-]*ENS?)\b)[\s:._|/–—-]*/iu;
     function shortName(raw){
       const cleaned=String(raw||'').trim().replace(prefix,'').trim();
       if(!cleaned||!/^\p{L}/u.test(cleaned))return '';
       const word=cleaned.match(/^[\p{L}][\p{L}\p{M}'’-]*/u)?.[0]||'';
-      if(!word||word.length>22||/^(NCR|MEX|ENS)$/i.test(word))return '';
+      if(!word||word.length>22||/^(NCR|MEX|ENS|CR)$/i.test(word))return '';
       return word===word.toUpperCase()?word[0]+word.slice(1).toLocaleLowerCase('es'):word;
     }
     function clearSpeech(){if(speechTimer!==null)clearTimeout(speechTimer);speechTimer=null;bubble.hidden=true;bubble.textContent='';}
