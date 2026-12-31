@@ -589,9 +589,9 @@
     gap:calc(.65*var(--vh)); min-width:0;
   }
   .newyear-countdowns.special-day .newyear-chip {
-    box-sizing:border-box; max-width:100%; padding:.16em .60em;
-    font-size:clamp(26px,calc(6*var(--vh)),90px); line-height:1.12;
-    flex-wrap:wrap; gap:.18em .5em; border-radius:18px;
+    box-sizing:border-box; max-width:100%; padding:.22em .75em;
+    font-size:clamp(20px,calc(3.5*var(--vh)),52px); line-height:1.15;
+    flex-wrap:wrap; gap:.20em .55em; border-radius:14px;
     box-shadow:0 0 24px rgba(255,210,123,.30),0 1px 0 rgba(255,255,255,.16) inset;
   }
   #newyear-caption, #newyear-remaining { white-space:nowrap; }
@@ -609,8 +609,7 @@
   #shift-remaining[hidden] { display:none; }
   @media(max-width:768px) {
     .newyear-countdowns.special-day .newyear-chip {
-      flex-direction:column; font-size:clamp(24px,7.4vw,48px); gap:.15em;
-      text-align:center; padding:.28em .55em; border-radius:14px;
+      font-size:clamp(17px,5.2vw,30px); text-align:center;
     }
     #shift-countdown { font-size:clamp(17px,5.2vw, 30px); }
   }
@@ -649,7 +648,7 @@
     <div id="newyear-countdowns" class="newyear-countdowns">
       <div class="chip newyear-chip" data-newyear-2027 hidden title="Medianoche de Tijuana / San Diego"><span id="newyear-caption">✦ NEW YEAR 2027</span><span id="newyear-remaining" role="timer" aria-label="Tiempo restante hasta Año Nuevo en Tijuana / San Diego">—</span></div>
       <div class="chip" id="shift-countdown" hidden title="Salida de hoy a las 4:00 p.m. en Ensenada / Tijuana">
-        <span id="shift-caption">SALIDA · 4:00 P.M.</span>
+        <span id="shift-caption">SALIDA</span>
         <span id="shift-remaining" role="timer" aria-label="Tiempo restante para la salida a las cuatro de la tarde">—</span>
       </div>
     </div>
@@ -819,7 +818,7 @@
         shiftCaption.textContent='¡HORA DE SALIDA! · FELIZ AÑO NUEVO';
         shiftDisplay.hidden=true;shiftDisplay.textContent='';
       }else{
-        shiftCaption.textContent='SALIDA · 4:00 P.M.';
+        shiftCaption.textContent='SALIDA';
         shiftDisplay.hidden=false;
         shiftDisplay.textContent=format(shiftTarget-now,false);
       }
