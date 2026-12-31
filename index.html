@@ -154,35 +154,6 @@
     transform: rotate(-12deg);
     filter: drop-shadow(0 2px 5px rgba(0,0,0,0.8));
   }
-  .sprite-muneco {
-    position: absolute;
-    top: -34px;
-    right: 14px;
-    width: 38px;
-    height: auto;
-    pointer-events: auto;
-    cursor: pointer;
-    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.8));
-    transition: transform 0.25s ease, filter 0.25s ease;
-  }
-  .sprite-muneco:hover {
-    transform: scale(1.18) rotate(6deg);
-    filter: drop-shadow(0 0 12px var(--neon-blue));
-  }
-  .sprite-galleta {
-    width: 36px;
-    height: auto;
-    align-self: center;
-    margin-bottom: -4px;
-    pointer-events: auto;
-    cursor: pointer;
-    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.85));
-    animation: cookieWiggle 3.5s ease-in-out infinite;
-    transition: filter 0.25s ease;
-  }
-  .sprite-galleta:hover {
-    filter: drop-shadow(0 0 12px #ffaa00);
-  }
   .sprite-taza {
     width: 26px;
     height: auto;
@@ -190,11 +161,6 @@
     vertical-align: middle;
     filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
   }
-  @keyframes cookieWiggle {
-    0%, 100% { transform: rotate(-5deg); }
-    50% { transform: rotate(5deg); }
-  }
-
   /* ===== COPOS DE NIEVE INTERACTIVOS ===== */
   .snowflakes {
     position: fixed;
@@ -476,8 +442,6 @@
     h2 { justify-content: center; text-align: center; font-size: 3em; align-self: center; }
     .sprite-gorro { top: -12px; left: -10px; width: 28px; }
     .sprite-muerdago { top: -10px; left: 8px; width: 28px; }
-    .sprite-muneco { top: -26px; right: 8px; width: 32px; }
-    .sprite-galleta { width: 30px; }
     table { table-layout: auto; min-width: unset; border-spacing: 0; }
     thead { display: none; }
     tbody, tr, td { display: block; width: 100%; }
@@ -511,22 +475,6 @@
     .fab-btn { width: 45px; height: 45px; font-size: 20px; }
     .modal-frame-container { width: 95vw; height: 90vh; }
   }
-  /* Foco visible para los adornos interactivos, sin cambiar el layout. */
-  .xmas-sprite[role="button"]:focus-visible {
-    outline:2px solid var(--neon-blue); outline-offset:4px; border-radius:7px;
-  }
-  .xmas-dodge-actor{position:fixed;left:0;top:0;z-index:120;pointer-events:none;user-select:none;-webkit-user-select:none;will-change:transform;outline:none;}
-  .xmas-dodge-actor.xmas-dodge-touch{pointer-events:auto;touch-action:none;cursor:grab;}
-  .xmas-dodge-actor:focus-visible{outline:2px solid var(--neon-blue);border-radius:50%;outline-offset:3px;}
-  .xmas-dodge-image{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.85)) drop-shadow(0 0 5px rgba(68,204,255,.55));}
-  .xmas-dodge-hint{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:1;white-space:nowrap;pointer-events:none;color:#dff7ff;background:rgba(7,22,35,.86);border:1px solid rgba(68,204,255,.35);border-radius:5px;padding:3px 6px;font-size:11px;line-height:1.2;}
-  .xmas-dodge-hint[hidden]{display:none;}
-  .xmas-dodge-hit .xmas-dodge-image{animation:xmasDodgeHit .46s ease-out both;filter:drop-shadow(0 0 9px #fff) drop-shadow(0 0 14px var(--neon-blue));}
-  .xmas-dodge-hit::before{content:'';position:absolute;inset:-8px;border:2px solid #dff7ff;border-radius:50%;box-shadow:0 0 12px var(--neon-blue);animation:xmasDodgeRing .46s ease-out both;pointer-events:none;}
-  @keyframes xmasDodgeHit{0%{transform:translateX(0) rotate(0)}18%{transform:translateX(-5px) rotate(-13deg)}37%{transform:translateX(5px) rotate(13deg)}55%{transform:translateX(-3px) rotate(-7deg)}100%{transform:translateX(0) rotate(0)}}
-  @keyframes xmasDodgeRing{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.8);opacity:0}}
-  @media(prefers-reduced-motion:reduce){.xmas-dodge-hit .xmas-dodge-image,.xmas-dodge-hit::before{animation:none;}.xmas-dodge-hit::before{opacity:.65;}}
-
   /* ===== AÑO NUEVO 2027 · decoración temporal, independiente del ranking ===== */
   [data-newyear-2027][hidden] { display:none !important; }
   #newyear-fireworks {
@@ -655,7 +603,6 @@
   </div>
 
   <div class='table-wrap'>
-    <img id="easter-snowman" src="./img/muneco.png" alt="" class="xmas-sprite sprite-muneco" role="button" tabindex="0" aria-label="Esquiva los copos con el muñeco de nieve. Escape para salir." title="Esquiva los copos"/>
     <table id='tbl'>
       <thead>
         <tr>
@@ -684,7 +631,6 @@
 
 <div id="action-fab-container" style="position: fixed; bottom: 25px; right: 25px; display: flex; flex-direction: column; gap: 15px; z-index: 100;">
   
-  <img id="easter-cookie" src="./img/galleta.png" alt="" class="xmas-sprite sprite-galleta" role="button" tabindex="0" aria-label="Atrapa la galleta fugitiva. Escape para salir." title="Atrapa la galleta"/>
 
   <!-- BOTÓN: EL CUADRILÁTERO -->
   <div onclick="launchFloatingWindow('comparador.html', '⚔️ El Cuadrilátero — Cara a Cara')" class="fab-btn" title="Comparar Agentes (Cuadrilátero)">
@@ -996,254 +942,6 @@
 <script>
 function setVHVar(){ const vh=window.innerHeight*0.01; document.documentElement.style.setProperty('--vh', `${vh}px`); }
 setVHVar(); window.addEventListener('resize', setVHVar);
-
-/* ===== MINIJUEGOS NAVIDEÑOS: sólo un reto activo a la vez ===== */
-const holidayGames=(()=>{
-  let active=null;
-  function cancelActive() {
-    if(!active) return;
-    const old=active; active=null;
-    old.cancel();
-  }
-  function claim(name,cancel) {
-    cancelActive();
-    active={name,cancel};
-    return true;
-  }
-  function release(name) { if(active&&active.name===name) active=null; }
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&active) {
-      e.preventDefault(); cancelActive();
-    }
-  });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelActive();});
-  window.addEventListener('pagehide',cancelActive);
-  return {claim,release,cancelActive};
-})();
-
-function installCookieChase({button,claim,release}) {
-  if (!button) return;
-  let active=null;
-  const SIZE=50, HALF=SIZE/2, MARGIN=7;
-  const clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
-  function bounds(){
-    const w=window.innerWidth, h=window.innerHeight;
-    return {left:Math.min(w/2,HALF+MARGIN),right:Math.max(w/2,w-HALF-MARGIN),top:Math.min(h/2,HALF+MARGIN),bottom:Math.max(h/2,h-HALF-MARGIN)};
-  }
-  function point(x,y){const b=bounds();return {x:clamp(x,b.left,b.right),y:clamp(y,b.top,b.bottom)};}
-  function transform(x,y,angle=0,scale=1){return 'translate3d('+(x-HALF)+'px,'+(y-HALF)+'px,0) rotate('+angle+'deg) scale('+scale+')';}
-  function newTarget(s){
-    const b=bounds(),minDistance=Math.min(150,Math.hypot(b.right-b.left,b.bottom-b.top)*.35);
-    let p;
-    for(let i=0;i<6;i++){
-      p={x:b.left+Math.random()*(b.right-b.left),y:b.top+Math.random()*(b.bottom-b.top)};
-      if(Math.hypot(p.x-s.x,p.y-s.y)>=minDistance)return p;
-    }
-    return {x:s.x<(b.left+b.right)/2?b.right:b.left,y:s.y<(b.top+b.bottom)/2?b.bottom:b.top};
-  }
-  function track(e){if(active&&!active.returning&&e.pointerType!=='touch')active.pointer={x:e.clientX,y:e.clientY};}
-  function leave(){if(active)active.pointer=null;}
-  function cleanup(restoreFocus=false){
-    const s=active;if(!s)return;active=null;
-    cancelAnimationFrame(s.raf);clearTimeout(s.timer);
-    if(s.animation){s.animation.onfinish=null;s.animation.cancel();}
-    window.removeEventListener('pointermove',track);
-    window.removeEventListener('pointerleave',leave);
-    s.actor.remove();button.style.visibility=s.savedVisibility;
-    release('cookie');
-    if(restoreFocus&&s.keyboard&&button.isConnected)button.focus({preventScroll:true});
-  }
-  function catchCookie(e){
-    const s=active;if(!s)return;
-    if(e.type==='pointerdown'&&e.button!==0)return;
-    e.preventDefault();e.stopPropagation();
-    if(s.returning)return;
-    s.returning=true;cancelAnimationFrame(s.raf);
-    if(e.type==='pointerdown'&&s.actor.setPointerCapture){try{s.actor.setPointerCapture(e.pointerId);}catch(_){}}
-    const r=button.getBoundingClientRect(),home=point(r.left+r.width/2,r.top+r.height/2);
-    if(s.reduced||typeof s.actor.animate!=='function'){cleanup(true);return;}
-    const from=transform(s.x,s.y),to=transform(home.x,home.y,0,.72);
-    try{
-      s.animation=s.actor.animate([
-        {transform:from,filter:'drop-shadow(0 0 6px #ffbd54)',offset:0},
-        {transform:transform(s.x,s.y,-14,1.22),filter:'drop-shadow(0 0 18px #ffd36c) brightness(1.25)',offset:.25},
-        {transform:transform(home.x,home.y,10,1.15),filter:'drop-shadow(0 0 15px #ffd36c)',offset:.82},
-        {transform:to,filter:'drop-shadow(0 0 2px #ffbd54)',offset:1}
-      ],{duration:680,easing:'ease-in-out',fill:'forwards'});
-      s.animation.onfinish=()=>{if(active===s)cleanup(true);};
-      s.timer=setTimeout(()=>{if(active===s)cleanup(true);},850);
-    }catch(_){cleanup(true);}
-  }
-  function tick(now){
-    const s=active;if(!s||s.returning)return;
-    const dt=Math.min(.05,Math.max(0,(now-s.last)/1000));s.last=now;
-    const inside=point(s.x,s.y);s.x=inside.x;s.y=inside.y;
-    const cursor=s.pointer;
-    if(cursor&&now>s.nextDodge){
-      const dx=s.x-cursor.x,dy=s.y-cursor.y,dist=Math.hypot(dx,dy);
-      if(dist>54&&dist<132){
-        const away=point(s.x+dx/dist*210,s.y+dy/dist*210);
-        s.target=Math.hypot(away.x-s.x,away.y-s.y)>70?away:newTarget(s);
-        s.nextDodge=now+1250;
-      }
-    }
-    s.target=point(s.target.x,s.target.y);
-    let dx=s.target.x-s.x,dy=s.target.y-s.y,dist=Math.hypot(dx,dy);
-    if(dist<9){s.target=newTarget(s);dx=s.target.x-s.x;dy=s.target.y-s.y;dist=Math.hypot(dx,dy);}
-    if(dist>0){const step=Math.min(dist,s.speed*dt);s.x+=dx/dist*step;s.y+=dy/dist*step;}
-    const angle=s.reduced?0:Math.sin(now/95)*7;
-    s.actor.style.transform=transform(s.x,s.y,angle);
-    s.raf=requestAnimationFrame(tick);
-  }
-  function start(e,keyboard){
-    e.preventDefault();e.stopPropagation();
-    if(active||document.hidden)return;
-    const r=button.getBoundingClientRect();if(!r.width||!r.height)return;
-    if(claim('cookie',()=>cleanup(false))===false)return;
-    const center=point(r.left+r.width/2,r.top+r.height/2),actor=document.createElement('button');
-    actor.type='button';actor.title='¡Atrapa la galleta!';actor.setAttribute('aria-label','Atrapar la galleta');
-    Object.assign(actor.style,{position:'fixed',left:'0',top:'0',width:SIZE+'px',height:SIZE+'px',padding:'3px',margin:'0',border:'0',borderRadius:'50%',background:'transparent',boxShadow:'none',zIndex:'120',touchAction:'none',cursor:'pointer',display:'grid',placeItems:'center',willChange:'transform',pointerEvents:'auto',filter:'drop-shadow(0 0 5px #c97c35)',transform:transform(center.x,center.y)});
-    const sprite=document.createElement('img');sprite.src=button.currentSrc||button.src;sprite.alt='';sprite.draggable=false;
-    Object.assign(sprite.style,{width:'100%',height:'100%',objectFit:'contain',imageRendering:'pixelated',pointerEvents:'none',userSelect:'none'});actor.append(sprite);
-    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarse=window.matchMedia('(pointer: coarse)').matches;
-    const now=performance.now();
-    const s={actor,x:center.x,y:center.y,target:null,last:now,nextDodge:now+750,pointer:null,speed:reduced?85:coarse?118:172,reduced, keyboard,returning:false,raf:0,timer:0,animation:null,savedVisibility:button.style.visibility};
-    active=s;s.target=newTarget(s);button.style.visibility='hidden';document.body.append(actor);
-    actor.addEventListener('pointerdown',catchCookie);
-    actor.addEventListener('click',catchCookie);
-    window.addEventListener('pointermove',track,{passive:true});window.addEventListener('pointerleave',leave);
-    if(keyboard)actor.focus({preventScroll:true});
-    s.raf=requestAnimationFrame(tick);
-  }
-  button.addEventListener('click',e=>start(e,e.detail===0));
-  button.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(!e.repeat)start(e,true);else e.preventDefault();}});
-}
-
-function installSnowmanDodge({button,claim,release}) {
-  if (!button) return;
-  let state=null, lastInput='mouse';
-  const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const viewport=()=>({w:document.documentElement.clientWidth||window.innerWidth,h:window.innerHeight});
-  function limit(v,extent,half) {
-    const edge=Math.min(half+3,extent/2); return Math.max(edge,Math.min(extent-edge,v));
-  }
-  function position(s) {
-    s.actor.style.transform='translate3d('+(s.x-s.w/2).toFixed(2)+'px,'+(s.y-s.h/2).toFixed(2)+'px,0)';
-  }
-  function moveTarget(s,x,y) {
-    const v=viewport();s.tx=limit(x,v.w,s.w/2);s.ty=limit(y,v.h,s.h/2);
-  }
-  function insideSegment(ax,ay,bx,by,cx,cy,r) {
-    const dx=bx-ax,dy=by-ay,d2=dx*dx+dy*dy;
-    const t=d2?Math.max(0,Math.min(1,((cx-ax)*dx+(cy-ay)*dy)/d2)):0;
-    const ox=ax+t*dx-cx,oy=ay+t*dy-cy;return ox*ox+oy*oy<=r*r;
-  }
-  function collides(s,px,py) {
-    const v=viewport(), radius=Math.max(7,Math.min(s.w,s.h)*.32);
-    // Cada copo tiene 10px de padding que sólo sirven para la interacción por clic.
-    for(const flake of document.querySelectorAll('#snowflakes-container .snowflake .inner')) {
-      const r=flake.getBoundingClientRect();if(!r.width||!r.height)continue;
-      const cx=r.left+r.width/2,cy=r.top+r.height/2;
-      const glyph=Math.max(4,Math.min(14,Math.min(flake.offsetWidth-20,flake.offsetHeight-20)*.45));
-      if(cx+glyph<0||cx-glyph>v.w||cy+glyph<0||cy-glyph>v.h)continue;
-      if(insideSegment(px,py,s.x,s.y,cx,cy,radius+glyph))return true;
-    }
-    return false;
-  }
-  function finish(s) {
-    if(state!==s)return;
-    state=null;cancelAnimationFrame(s.raf);
-    window.removeEventListener('pointermove',onMove);
-    window.removeEventListener('pointerup',onLift);
-    window.removeEventListener('pointercancel',onLift);
-    window.removeEventListener('keydown',onKey);
-    const focusBack=document.activeElement===s.actor;
-    s.actor.remove();button.style.visibility=s.originalVisibility;
-    release('snowman');
-    if(focusBack)button.focus({preventScroll:true});
-  }
-  function cancel() {if(state)finish(state);}
-  function onMove(e) {
-    const s=state;if(!s||s.phase!=='play')return;
-    if(e.pointerType==='touch') {
-      if(s.dragId!==e.pointerId)return;
-    } else {
-      if(s.dragId!==null)return;
-      if(s.mode!=='mouse') {s.mode='mouse';s.actor.classList.remove('xmas-dodge-touch');s.hint.hidden=true;}
-      if(!Number.isFinite(s.graceUntil)){s.graceUntil=performance.now()+850;s.last=0;s.raf=requestAnimationFrame(tick);}
-    }
-    moveTarget(s,e.clientX,e.clientY);
-  }
-  function onLift(e){if(state&&state.dragId===e.pointerId)state.dragId=null;}
-  function onKey(e) {
-    const s=state;if(!s||s.phase!=='play'||s.mode!=='keyboard'||document.activeElement!==s.actor)return;
-    const delta={ArrowUp:[0,-30],ArrowDown:[0,30],ArrowLeft:[-30,0],ArrowRight:[30,0]}[e.key];
-    if(!delta)return;e.preventDefault();s.hint.hidden=true;moveTarget(s,s.tx+delta[0],s.ty+delta[1]);
-  }
-  function hit(s,now) {
-    s.phase='hit';s.hitAt=now;s.dragId=null;s.hint.hidden=true;
-    s.actor.classList.remove('xmas-dodge-touch');s.actor.classList.add('xmas-dodge-hit');
-  }
-  function tick(now) {
-    const s=state;if(!s)return;
-    if(s.last&&now-s.last<31){s.raf=requestAnimationFrame(tick);return;}
-    const dt=s.last?Math.min(64,now-s.last):16;s.last=now;
-    const v=viewport();
-    if(s.phase==='play') {
-      const px=s.x,py=s.y;moveTarget(s,s.tx,s.ty);
-      const ease=1-Math.exp(-dt/45);
-      s.x=limit(s.x+(s.tx-s.x)*ease,v.w,s.w/2);s.y=limit(s.y+(s.ty-s.y)*ease,v.h,s.h/2);
-      position(s);
-      if(now>=s.graceUntil&&collides(s,px,py))hit(s,now);
-    } else if(s.phase==='hit') {
-      if(now-s.hitAt>=(s.reduced?180:480)) {
-        if(s.reduced){finish(s);return;}
-        s.phase='return';s.returnAt=now;s.returnX=s.x;s.returnY=s.y;
-        s.actor.classList.remove('xmas-dodge-hit');
-      }
-    } else if(s.phase==='return') {
-      const r=button.getBoundingClientRect();
-      if(!r.width||!r.height||r.bottom<0||r.top>v.h||r.right<0||r.left>v.w){finish(s);return;}
-      const p=Math.min(1,(now-s.returnAt)/520), eased=1-Math.pow(1-p,3);
-      s.x=s.returnX+(r.left+r.width/2-s.returnX)*eased;
-      s.y=s.returnY+(r.top+r.height/2-s.returnY)*eased;
-      position(s);if(p>=1){finish(s);return;}
-    }
-    if(state===s)s.raf=requestAnimationFrame(tick);
-  }
-  function start(mode) {
-    if(state||document.hidden)return;
-    const r=button.getBoundingClientRect();if(!r.width||!r.height)return;
-    if(claim('snowman',cancel)===false)return;
-    const actor=document.createElement('div');actor.className='xmas-dodge-actor';
-    actor.style.width=r.width+'px';actor.style.height=r.height+'px';
-    const sprite=button.cloneNode(false);sprite.removeAttribute('id');sprite.removeAttribute('role');sprite.removeAttribute('tabindex');sprite.removeAttribute('aria-label');sprite.removeAttribute('title');sprite.className='xmas-dodge-image';sprite.alt='';sprite.draggable=false;
-    actor.appendChild(sprite);
-    const hint=document.createElement('span');hint.className='xmas-dodge-hint';hint.hidden=mode==='mouse';hint.textContent=mode==='touch'?'Arrastra para esquivar':'Usa las flechas';actor.appendChild(hint);
-    const s={actor,hint,mode,w:r.width,h:r.height,x:r.left+r.width/2,y:r.top+r.height/2,tx:r.left+r.width/2,ty:r.top+r.height/2,phase:'play',dragId:null,last:0,raf:0,reduced:reduced(),originalVisibility:button.style.visibility,graceUntil:mode==='touch'?Infinity:performance.now()+850};
-    state=s;moveTarget(s,s.tx,s.ty);s.x=s.tx;s.y=s.ty;position(s);
-    if(mode==='touch')actor.classList.add('xmas-dodge-touch');
-    if(mode==='keyboard'){actor.tabIndex=0;actor.setAttribute('aria-label','Muñeco de nieve. Usa las flechas para esquivar copos. Escape para salir.');actor.setAttribute('role','img');}
-    actor.addEventListener('pointerdown',e=>{
-      if(state!==s||s.phase!=='play'||e.pointerType!=='touch'||s.dragId!==null)return;
-      e.stopPropagation();e.preventDefault();s.dragId=e.pointerId;s.hint.hidden=true;
-      if(!Number.isFinite(s.graceUntil)){s.graceUntil=performance.now()+850;s.last=0;s.raf=requestAnimationFrame(tick);}
-      try{actor.setPointerCapture(e.pointerId);}catch(_){}
-      moveTarget(s,e.clientX,e.clientY);
-    });
-    document.body.appendChild(actor);button.style.visibility='hidden';
-    window.addEventListener('pointermove',onMove,{passive:true});window.addEventListener('pointerup',onLift,{passive:true});window.addEventListener('pointercancel',onLift,{passive:true});window.addEventListener('keydown',onKey);
-    if(mode==='keyboard')actor.focus({preventScroll:true});
-    if(mode!=='touch')s.raf=requestAnimationFrame(tick);
-  }
-  button.addEventListener('pointerdown',e=>{lastInput=e.pointerType||'mouse';},{passive:true});
-  button.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();start(e.detail===0?'keyboard':((e.pointerType||lastInput)==='touch'?'touch':'mouse'));});
-  button.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)start('keyboard');}});
-}
-
-installCookieChase({button:document.getElementById('easter-cookie'),claim:holidayGames.claim,release:holidayGames.release});
-installSnowmanDodge({button:document.getElementById('easter-snowman'),claim:holidayGames.claim,release:holidayGames.release});
 
 /* ===== SISTEMA DE NIEVE INTERACTIVA (EXPLOSIÓN + DUPLICACIÓN) ===== */
 (function initInteractiveSnow() {
@@ -1609,7 +1307,6 @@ async function updateData(){
 
 /* === NUEVAS FUNCIONES PARA CONTROLAR LAS VENTANAS FLOTANTES === */
 function launchFloatingWindow(url, titleText) {
-  holidayGames.cancelActive();
   document.getElementById('cyber-modal-title').textContent = titleText;
   document.getElementById('cyber-modal-iframe').src = url;
   document.getElementById('cyber-modal').style.display = 'flex';
@@ -1628,6 +1325,6 @@ function dismissFloatingWindow() {
   setInterval(updateData, DAILY_REFRESH); 
 })();
 </script>
-<script src="./amber-owl.js" defer></script>
+<script src="./amber-owl.js?v=20261231-pet-v2" defer></script>
 </body>
 </html>
