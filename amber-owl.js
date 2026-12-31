@@ -121,7 +121,7 @@
     function visibleRect(r){return r.width>0&&r.height>0&&r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<document.documentElement.clientWidth;}
     // Read only visible text and interactive boxes. Empty bar edges may serve as perches.
     function obstacles(){
-      const hard=Array.from(document.querySelectorAll('h2,#dailyTotalDisplay,.chips,#action-fab-container,#meta #diag,.fab-btn,a,button,input,select,textarea,#tbl thead th')).map(el=>el.getBoundingClientRect()).filter(visibleRect);
+      const hard=Array.from(document.querySelectorAll('h2,#dailyTotalDisplay,.chips .chip,#action-fab-container,#meta #diag,.fab-btn,a,button,input,select,textarea,#tbl thead th')).map(el=>el.getBoundingClientRect()).filter(visibleRect);
       for(const row of document.querySelectorAll('#tbl tbody tr')){
         if(!visibleRect(row.getBoundingClientRect()))continue;
         for(const el of row.querySelectorAll('.name,.rankwrap,.bar .value,td.col-day')){
@@ -172,7 +172,7 @@
       for(const row of rows.slice(-5).reverse())lower.push(...barSpots(row,'lower',null,hard));
       for(const el of document.querySelectorAll('.sprite-gorro,.sprite-muerdago,.sprite-taza,.newyear-signature,.newyear-chip,#meta')){
         const q=el.getBoundingClientRect();if(!visibleRect(q)||getComputedStyle(el).visibility==='hidden')continue;
-        for(const [xx,y] of [[q.right+5,q.bottom-h],[q.left-w-5,q.bottom-h],[q.right-w,q.top-h+6],[q.left+Math.max(120,q.width*.32),q.bottom-h]]){
+        for(const [xx,y] of [[q.right+5,q.bottom-h],[q.left-w-5,q.bottom-h],[q.right-w,q.top-h+6],[q.left+Math.max(120,q.width*.32),q.bottom-h],[q.right+8,Math.max(5,q.top+q.height*.35)],[q.left-w-8,Math.max(5,q.top+q.height*.35)]]){
           if(free(rect(xx,y,w,h),hard))decor.push({kind:'decor',x:xx,y,el});
         }
       }
