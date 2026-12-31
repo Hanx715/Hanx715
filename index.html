@@ -582,6 +582,38 @@
   #newyear-remaining { font-variant-numeric:tabular-nums; color:#fff2cf; letter-spacing:.025em; }
   #newyear-remaining[hidden] { display:none; }
   @media(max-width:768px) { .newyear-chip { font-size:clamp(12px,1.5*var(--vh),17px); } }
+  /* 31 de diciembre: protagonismo para ambos relojes, sin superponer el ranking. */
+  .newyear-countdowns { display:contents; }
+  .newyear-countdowns.special-day {
+    display:flex; flex:0 0 100%; flex-direction:column; align-items:center;
+    gap:calc(.65*var(--vh)); min-width:0;
+  }
+  .newyear-countdowns.special-day .newyear-chip {
+    box-sizing:border-box; max-width:100%; padding:.16em .60em;
+    font-size:clamp(26px,calc(6*var(--vh)),90px); line-height:1.12;
+    flex-wrap:wrap; gap:.18em .5em; border-radius:18px;
+    box-shadow:0 0 24px rgba(255,210,123,.30),0 1px 0 rgba(255,255,255,.16) inset;
+  }
+  #newyear-caption, #newyear-remaining { white-space:nowrap; }
+  #shift-countdown[hidden] { display:none !important; }
+  #shift-countdown {
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    gap:.20em .55em; box-sizing:border-box; max-width:100%;
+    font-size:clamp(20px,calc(3.5*var(--vh)),52px); line-height:1.15;
+    padding:.22em .75em; border-radius:14px; color:#ff8c9a;
+    border:1px solid #ff455f; background:linear-gradient(115deg,#46121f,#260c1a);
+    box-shadow:0 0 20px rgba(255,55,80,.25),0 1px 0 rgba(255,255,255,.12) inset;
+    text-align:center; letter-spacing:.03em;
+  }
+  #shift-remaining { font-variant-numeric:tabular-nums; color:#ff596d; white-space:nowrap; }
+  #shift-remaining[hidden] { display:none; }
+  @media(max-width:768px) {
+    .newyear-countdowns.special-day .newyear-chip {
+      flex-direction:column; font-size:clamp(24px,7.4vw,48px); gap:.15em;
+      text-align:center; padding:.28em .55em; border-radius:14px;
+    }
+    #shift-countdown { font-size:clamp(17px,5.2vw, 30px); }
+  }
 
 </style>
 </head>
@@ -614,7 +646,13 @@
   <div class='chips'>
     <div id='chipWeekly' class='chip'>Week: —</div>
     <div id='chipDaily' class='chip'>Daily: —</div>
-    <div class="chip newyear-chip" data-newyear-2027 hidden title="Medianoche de Tijuana / San Diego"><span id="newyear-caption">✦ NEW YEAR 2027</span><span id="newyear-remaining" role="timer" aria-label="Tiempo restante hasta Año Nuevo en Tijuana / San Diego">—</span></div>
+    <div id="newyear-countdowns" class="newyear-countdowns">
+      <div class="chip newyear-chip" data-newyear-2027 hidden title="Medianoche de Tijuana / San Diego"><span id="newyear-caption">✦ NEW YEAR 2027</span><span id="newyear-remaining" role="timer" aria-label="Tiempo restante hasta Año Nuevo en Tijuana / San Diego">—</span></div>
+      <div class="chip" id="shift-countdown" hidden title="Salida de hoy a las 4:00 p.m. en Ensenada / Tijuana">
+        <span id="shift-caption">SALIDA · 4:00 P.M.</span>
+        <span id="shift-remaining" role="timer" aria-label="Tiempo restante para la salida a las cuatro de la tarde">—</span>
+      </div>
+    </div>
   </div>
 
   <div class='table-wrap'>
@@ -733,37 +771,59 @@
 })();
 </script>
 <script>
-/* ===== CUENTA REGRESIVA 2027 · 00:00 en Tijuana / San Diego (UTC−08:00) ===== */
+/* ===== RELOJES 2027 Y SALIDA ESPECIAL DEL 31 DIC · Tijuana / San Diego (UTC−08:00) ===== */
 (function initNewYearCountdown(){
   const caption=document.getElementById('newyear-caption');
   const display=document.getElementById('newyear-remaining');
-  if(!caption||!display)return;
-  // En ambas ciudades, el 1 de enero de 2027 es horario estándar del Pacífico.
-  const target=Date.UTC(2027,0,1,8,0,0);
+  const group=document.getElementById('newyear-countdowns');
+  const shift=document.getElementById('shift-countdown');
+  const shiftCaption=document.getElementById('shift-caption');
+  const shiftDisplay=document.getElementById('shift-remaining');
+  if(!caption||!display||!group||!shift||!shiftCaption||!shiftDisplay)return;
+  // Los tres límites se fijan en UTC: no dependen de la zona del equipo.
+  const specialStart=Date.UTC(2026,11,31,8,0,0); // 31 dic, 00:00 PST
+  const shiftTarget=Date.UTC(2027,0,1,0,0,0); // 31 dic, 16:00 PST
+  const target=Date.UTC(2027,0,1,8,0,0); // 1 ene, 00:00 PST
   const seasonStart=Date.UTC(2026,11,26,8,0,0);
   const seasonEnd=Date.UTC(2027,0,4,8,0,0);
   let timer=null;
   const two=n=>String(n).padStart(2,'0');
   function stop(){if(timer!==null)clearTimeout(timer);timer=null;}
+  function format(ms,withDays){
+    const total=Math.max(0,Math.ceil(ms/1000));
+    const days=Math.floor(total/86400);
+    const hours=Math.floor((withDays?total%86400:total)/3600);
+    const mins=Math.floor(total%3600/60),secs=total%60;
+    return (withDays?two(days)+'d ':'')+two(hours)+':'+two(mins)+':'+two(secs);
+  }
   function tick(){
     stop();
     if(document.hidden)return;
     const now=Date.now();
+    const special=now>=specialStart&&now<target;
+    group.classList.toggle('special-day',special);
+    shift.hidden=!special;
     if(now>=seasonEnd)return;
     if(now<seasonStart){timer=setTimeout(tick,Math.min(seasonStart-now,60000));return;}
-    const ms=target-now;
-    if(ms<=0){
+    if(now>=target){
       caption.textContent='✦ HAPPY NEW YEAR 2027 ✦';
       display.hidden=true;display.textContent='';
       return;
     }
-    const total=Math.ceil(ms/1000);
-    const days=Math.floor(total/86400);
-    const hours=Math.floor(total%86400/3600);
-    const mins=Math.floor(total%3600/60),secs=total%60;
+    const ms=target-now;
     caption.textContent='✦ NEW YEAR 2027';
     display.hidden=false;
-    display.textContent=two(days)+'d '+two(hours)+':'+two(mins)+':'+two(secs);
+    display.textContent=format(ms,!special);
+    if(special){
+      if(now>=shiftTarget){
+        shiftCaption.textContent='¡HORA DE SALIDA! · FELIZ AÑO NUEVO';
+        shiftDisplay.hidden=true;shiftDisplay.textContent='';
+      }else{
+        shiftCaption.textContent='SALIDA · 4:00 P.M.';
+        shiftDisplay.hidden=false;
+        shiftDisplay.textContent=format(shiftTarget-now,false);
+      }
+    }
     timer=setTimeout(tick,Math.max(1,ms%1000||1000));
   }
   document.addEventListener('visibilitychange',tick);
