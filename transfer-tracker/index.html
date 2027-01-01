@@ -104,6 +104,146 @@
       .payroll-modal { background: rgba(0, 0, 0, 0.85) !important; backdrop-filter: blur(8px) !important; }
       .payroll-close-button { color: var(--neon-purple) !important; }
       .payroll-close-button:hover { filter: drop-shadow(0 0 8px var(--neon-purple)) !important; }
+      /* CALM CONSTELLATION: visual-only day-long work surface. */
+      :root {
+        color-scheme: dark;
+        --dark-bg: #142238;
+        --bg: #142238;
+        --card: #1c2d43;
+        --surface: #24364e;
+        --glass: #1c2d43;
+        --border: #425a74;
+        --border-strong: #7187a1;
+        --text: #edf4ff;
+        --ink: #edf4ff;
+        --muted: #b6c8df;
+        --blue: #a5dcf5;
+        --blue-soft: #263c59;
+        --neon-blue: #a5dcf5;
+        --neon-purple: #e0bdf5;
+        --neon-green: #a3e7c1;
+        --neon-red: #ffb7c3;
+        --green: #a3e7c1;
+        --green-soft: #24433e;
+        --red: #ffb7c3;
+        --red-soft: #48323f;
+        --shadow: 0 6px 18px rgba(5, 13, 27, .22);
+      }
+
+      html {
+        background: var(--dark-bg) !important;
+      }
+
+      body {
+        background-color: var(--dark-bg) !important;
+        /* Static, decorative texture; no canvas, animation, requests or hit targets. */
+        background-image:
+          url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22560%22%20height%3D%22480%22%20viewBox%3D%220%200%20560%20480%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2391acd8%22%20stroke-opacity%3D%22.12%22%20stroke-width%3D%22.65%22%3E%3Cpath%20d%3D%22M25%2072L91%20127%20145%2042%20207%20103%20259%2089M91%20127L26%20222%20113%20269M394%2051L445%20128%20530%2097M445%20128L485%20211%20549%20237M310%20340L372%20291%20437%20355%20510%20320M372%20291L340%20430%20421%20456%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23c2d8f8%22%20fill-opacity%3D%22.28%22%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2272%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%2291%22%20cy%3D%22127%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22145%22%20cy%3D%2242%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22207%22%20cy%3D%22103%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22259%22%20cy%3D%2289%22%20r%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%22222%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22113%22%20cy%3D%22269%22%20r%3D%221.3%22%2F%3E%3Ccircle%20cx%3D%22394%22%20cy%3D%2251%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22445%22%20cy%3D%22128%22%20r%3D%221.7%22%2F%3E%3Ccircle%20cx%3D%22530%22%20cy%3D%2297%22%20r%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22485%22%20cy%3D%22211%22%20r%3D%221.1%22%2F%3E%3Ccircle%20cx%3D%22549%22%20cy%3D%22237%22%20r%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22310%22%20cy%3D%22340%22%20r%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22291%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%22437%22%20cy%3D%22355%22%20r%3D%221.1%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%22320%22%20r%3D%221%22%2F%3E%3Ccircle%20cx%3D%22340%22%20cy%3D%22430%22%20r%3D%221.1%22%2F%3E%3Ccircle%20cx%3D%22421%22%20cy%3D%22456%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22199%22%20cy%3D%22399%22%20r%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%22268%22%20cy%3D%22216%22%20r%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%22396%22%20r%3D%22.85%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+          radial-gradient(ellipse at 12% 8%, rgba(96, 147, 204, .23), transparent 51%),
+          radial-gradient(ellipse at 94% 48%, rgba(143, 109, 187, .19), transparent 54%),
+          linear-gradient(150deg, #1b2e47, #142238 65%, #1d2940) !important;
+        background-size: 560px 480px, 100% 100%, 100% 100%, 100% 100%;
+        background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+        color: var(--ink) !important;
+      }
+
+      .top-scoreboard, .entry-card, .activity-card, .week-summary, .history-card,
+      .backup-card, .preview-card, .stats-card, .dashboard-card, .payroll-modal-content {
+        background: var(--card) !important;
+        border-color: var(--border) !important;
+        box-shadow: var(--shadow) !important;
+        backdrop-filter: none !important;
+        color: var(--ink) !important;
+      }
+      h1, h2, h3, .header-title, label {
+        color: var(--ink) !important;
+        text-shadow: none !important;
+        letter-spacing: normal !important;
+      }
+      textarea, input {
+        background: #14243a !important;
+        border-color: var(--border-strong) !important;
+        color: var(--ink) !important;
+      }
+      textarea::placeholder, input::placeholder {
+        color: #a8bbd3 !important;
+      }
+      textarea:focus, input:focus {
+        border-color: var(--blue) !important;
+        box-shadow: 0 0 0 2px rgba(165, 220, 245, .24) !important;
+      }
+      button:focus-visible, summary:focus-visible {
+        outline: 2px solid var(--blue) !important;
+        outline-offset: 2px;
+      }
+
+      .score-item, .history-stat, .today-stat, .transfer-card, .recent-transfer,
+      .history-day, .payroll-week-row, .payroll-day-row, .payroll-transfer-row,
+      .payroll-transfer-summary > div, .payroll-week-stat strong, .payroll-day-stat strong,
+      .payroll-table-header, .payroll-week-total, .action-menu {
+        background: var(--surface) !important;
+        color: var(--ink) !important;
+        border-color: var(--border);
+      }
+      .payroll-week-row:hover, .payroll-day-row:hover, .payroll-transfer-row:hover,
+      .menu-button:hover, .activity-header:hover .activity-chevron {
+        background: #304763 !important;
+        color: var(--ink) !important;
+      }
+      .recent-transfer-details span { color: var(--muted); }
+      .approved-score span, .today-stat.approved-box span,
+      .payroll-week-total strong:last-child, .payroll-week-bonus strong,
+      .payroll-day-bonus strong { color: var(--green) !important; }
+      .declined-score span, .today-stat.declined-box span { color: var(--red) !important; }
+      .payroll-week-bonus, .payroll-day-bonus {
+        background: var(--green-soft);
+        border-color: #638d83;
+      }
+      .payroll-week-stat strong, .payroll-day-stat strong { border-color: var(--border); }
+      .delete-option { color: var(--red); }
+      .delete-option:hover { background: var(--red-soft); }
+
+      .approve, .decline {
+        text-shadow: none !important;
+        box-shadow: none !important;
+      }
+      .approve { background: var(--green-soft) !important; border-color: #638d83 !important; }
+      .decline { background: var(--red-soft) !important; border-color: #a47787 !important; }
+      .approve:hover { background: #31554c !important; box-shadow: none !important; }
+      .decline:hover { background: #593c4b !important; box-shadow: none !important; }
+      #todayApproved, #todayDeclined, #weekApproved, #weekDeclined, #lifetimeTransfers,
+      .today-bonus, #weekBonus, #lifetimeEarnings { text-shadow: none !important; }
+
+      .backup-button, .payroll-history-button, #payrollHistoryBtn, .activity-header,
+      .payroll-back-button, .activity-chevron {
+        background: var(--surface) !important;
+        border-color: var(--border-strong) !important;
+        color: var(--ink) !important;
+        box-shadow: none !important;
+      }
+      .backup-button:hover, .payroll-history-button:hover, #payrollHistoryBtn:hover,
+      .payroll-back-button:hover, .activity-header:hover {
+        background: #304763 !important;
+        border-color: var(--blue) !important;
+        box-shadow: none !important;
+      }
+      .clear-data-button {
+        background: var(--red-soft) !important;
+        color: var(--red) !important;
+        border-color: #a47787 !important;
+        box-shadow: none !important;
+      }
+      .clear-data-button:hover { background: #593c4b !important; }
+      .payroll-modal {
+        background: rgba(12, 21, 35, .88) !important;
+        backdrop-filter: none !important;
+      }
+      .payroll-close-button:hover { filter: none !important; }
+
+      /* The constellation is static by default, including reduced-motion settings. */
+      @media (forced-colors: active) {
+        html, body { background-image: none !important; }
+      }
     </style>
 </head>
 <body>
