@@ -207,10 +207,10 @@
       const hard=obstacles(),{w,h}=boxSize(),top=[],lower=[],decor=[];
       const entries=visibleEntries();
       for(const e of entries.filter(e=>e.rank<=3))top.push(...barSpots(e.row,'top',e,hard));
-      // A zero-score row can still be a decorative landing spot, but never gets a personal cheer.
+      // Zero-score agents receive neutral greetings, never performance praise; unnamed rows can be safe perches.
       if(!top.length)for(const row of Array.from(document.querySelectorAll('#tbl tbody tr')).slice(0,3))top.push(...barSpots(row,'top',null,hard));
       for(const e of entries.filter(e=>e.rank>3))lower.push(...barSpots(e.row,'lower',e,hard));
-      for(const el of document.querySelectorAll('.sprite-gorro,.sprite-muerdago,.sprite-taza,.newyear-signature,.newyear-chip,#meta')){
+      for(const el of document.querySelectorAll('.sprite-muerdago,.sprite-taza,.newyear-signature,.newyear-chip,#meta')){
         const q=el.getBoundingClientRect();if(!visibleRect(q)||getComputedStyle(el).visibility==='hidden')continue;
         for(const [xx,y] of [[q.right+5,q.bottom-h],[q.left-w-5,q.bottom-h],[q.right-w,q.top-h+6],[q.left+Math.max(120,q.width*.32),q.bottom-h],[q.right+8,Math.max(5,q.top+q.height*.35)],[q.left-w-8,Math.max(5,q.top+q.height*.35)]]){
           if(free(rect(xx,y,w,h),hard))decor.push({kind:'decor',x:xx,y,el});
@@ -272,7 +272,7 @@
     }
     function planTour(t){
       const s=findSpots();
-      // Alternate the three leaders, a lower visible row, a seasonal decoration, and home.
+      // Alternate leaders, other visible agents, a seasonal decoration, and home.
       const sequence=['top','lower','decor','lower','home'];
       const r=owl.getBoundingClientRect(),last=tour?.spot;
       const different=a=>Math.hypot(a.x-r.left,a.y-r.top)>44&&(!last||a.el!==last.el);
@@ -430,7 +430,7 @@
       lastTick=now();loop=setTimeout(tick,160);
     }
     function decorations() {
-      return Array.from(header.querySelectorAll('.sprite-gorro,.sprite-muerdago,.xmas-decoration,.newyear-chip'));
+      return Array.from(header.querySelectorAll('.sprite-muerdago,.xmas-decoration,.newyear-chip'));
     }
     function inspectTarget() {
       const r=owl.getBoundingClientRect();
