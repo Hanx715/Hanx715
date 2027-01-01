@@ -281,6 +281,20 @@
       padding-left: 5px;
   }
 
+  /* Selección discreta de los dos agentes, sin añadir controles al tablero. */
+  .agent-select{
+    display:block;max-width:100%;min-width:0;background:transparent;border:0;
+    color:inherit;font-family:inherit;line-height:inherit;text-align:left;cursor:pointer;
+    border-radius:6px;padding:0 5px;outline-offset:3px;
+  }
+  .agent-select:hover{color:#bcefff;}
+  .agent-select:focus-visible{outline:2px solid var(--neon-blue);}
+  td.col-agent{cursor:pointer;}
+  tr[data-compare="a"] .agent-select{color:#b5efff;box-shadow:inset 0 -2px #44ccff;}
+  tr[data-compare="b"] .agent-select{color:#ffd7f4;box-shadow:inset 0 -2px #ff44cc;}
+  tr[data-compare="a"] td:first-child{box-shadow:inset 3px 0 #44ccff;}
+  tr[data-compare="b"] td:first-child{box-shadow:inset 3px 0 #ff44cc;}
+  
   /* Barras */
   .bar{ position:relative; height:22px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.06); overflow:hidden; }
   .bar > .fill{ 
@@ -556,7 +570,7 @@
       <thead>
         <tr>
           <th class='col-rank'>#</th>
-          <th class='col-agent'>Agent</th>
+          <th class='col-agent' title='Clic en dos agentes para compararlos'>Agent</th>
           <th class='col-today'>Today</th>
           <th class='col-day'>Wed</th>
           <th class='col-day'>Thu</th>
@@ -581,10 +595,7 @@
 <div id="action-fab-container" style="position: fixed; bottom: 25px; right: 25px; display: flex; flex-direction: column; gap: 15px; z-index: 100;">
   
 
-  <!-- BOTÓN: EL CUADRILÁTERO -->
-  <div onclick="launchFloatingWindow('comparador.html', '⚔️ El Cuadrilátero — Cara a Cara')" class="fab-btn" title="Comparar Agentes (Cuadrilátero)">
-    ⚔️
-  </div>
+  <!-- La comparación ahora se inicia al pulsar dos nombres. -->
   
   <!-- BOTÓN: MÁQUINA DEL TIEMPO -->
   <div onclick="launchFloatingWindow('analitica.html', '⏳ Máquina del Tiempo — Línea Temporal')" class="fab-btn" title="Analítica Histórica (Máquina del Tiempo)">
@@ -1010,6 +1021,11 @@ function computeWeeklyTabName(){
 const emoji=/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{1F900}-\u{1F9FF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
 function normName(s){ return (s||"").replace(emoji,"").normalize('NFD').replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7E]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase(); }
 function normID(s){ return (s||"").toString().trim(); }
+// Limpieza exclusivamente visual. Los nombres e IDs originales siguen unidos a las hojas y al almacenamiento.
+function displayAgentName(raw){
+  const clean=String(raw??'').trim().replace(/^\s*(?:(?:NCR|ENS[\s._-]*CR|MEX[\s._-]*ENS?)\b)[\s:._|/–—-]*/iu,'').trim();
+  return clean||'Sin nombre';
+}
 
 /* fetch con cache-busting */
 async function fetchSafeJSON(url, {tries=4, baseDelay=700} = {}) {
@@ -1101,8 +1117,86 @@ function updateTotalDisplay(total){
   document.getElementById('totalTodayValue').textContent = total.toLocaleString('en-US');
 }
 
-function renderList(list){
-  const tbody=document.querySelector("#tbl tbody"); tbody.innerHTML="";
+// Dos clics, selección identificada internamente (no por el nombre abreviado).
+const compareKeys=new WeakMap();
+let compareAgents=new Map(),comparePeriod='',compareDay='',compareWeek='',selectedCompare=null,compareTimer=null,lastRenderSignature=null;
+const compareNumber=v=>Number.isFinite(Number(v))?Number(v):0;
+const compareFields=['wed','thu','fri','sat','mon','tue'];
+function compareSnapshot(p){
+  return {name:displayAgentName(p.name),today:compareNumber(p.today||0),total:compareNumber(p.total||0),days:compareFields.map(k=>compareNumber(p[k]||0))};
+}
+function comparisonKey(p,counts){
+  const base=JSON.stringify([p.idKey?'id':'name',p.idKey||p.nameKey||'',p.nameKey||'']);
+  const n=(counts.get(base)||0)+1;counts.set(base,n);
+  return JSON.stringify([base,n]);
+}
+function publishCompare(kind,first,second){
+  window.dispatchEvent(new CustomEvent('leaderboard:compare',{detail:{
+    kind,first,second,dayLabel:compareDay,weekLabel:compareWeek,
+    stale:document.getElementById('diag').dataset.syncStatus==='error'
+  }}));
+}
+function applyCompareHighlight(){
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+    const key=compareKeys.get(tr);
+    const mark=selectedCompare&&key===selectedCompare.first?'a':selectedCompare&&key===selectedCompare.second?'b':'';
+    if(mark)tr.dataset.compare=mark;else delete tr.dataset.compare;
+    tr.querySelector('.agent-select')?.setAttribute('aria-pressed',mark?'true':'false');
+  });
+}
+function clearComparison(){
+  if(compareTimer!==null)clearTimeout(compareTimer);compareTimer=null;
+  if(!selectedCompare)return;
+  selectedCompare=null;applyCompareHighlight();publishCompare('clear');
+}
+function armComparison(ms){
+  if(compareTimer!==null)clearTimeout(compareTimer);
+  compareTimer=setTimeout(clearComparison,ms);
+}
+function chooseCompare(key){
+  const entry=compareAgents.get(key);if(!entry)return;
+  if(selectedCompare&&!selectedCompare.second&&selectedCompare.first===key){clearComparison();return;}
+  if(!selectedCompare||selectedCompare.second){
+    selectedCompare={first:key,second:null};applyCompareHighlight();
+    publishCompare('select',entry);armComparison(22000);return;
+  }
+  const first=compareAgents.get(selectedCompare.first);
+  if(!first){clearComparison();return;}
+  selectedCompare.second=key;applyCompareHighlight();
+  publishCompare('result',first,entry);armComparison(18000);
+}
+function prepareComparison(list,week,day){
+  const period=week+'|'+day,counts=new Map(),next=new Map();
+  const keys=list.map(p=>{const key=comparisonKey(p,counts);next.set(key,compareSnapshot(p));return key;});
+  const old=compareAgents,previousPeriod=comparePeriod;
+  compareAgents=next;comparePeriod=period;compareWeek=week;compareDay=day;
+  if(selectedCompare){
+    const a=selectedCompare.first,b=selectedCompare.second;
+    if(previousPeriod!==period||!next.has(a)||(b&&!next.has(b)))clearComparison();
+    // Si cambian los valores de una comparación ya mostrada, ciérrala para no dar cifras contradictorias.
+    else if(b&&(JSON.stringify(old.get(a))!==JSON.stringify(next.get(a))||JSON.stringify(old.get(b))!==JSON.stringify(next.get(b))))clearComparison();
+  }
+  return keys;
+}
+const comparisonTable=document.querySelector('#tbl tbody');
+comparisonTable.addEventListener('click',e=>{
+  if(e.button!==0)return;
+  const cell=e.target.closest('td.col-agent');
+  if(!cell||!comparisonTable.contains(cell))return;
+  const key=compareKeys.get(cell.closest('tr'));if(key!==undefined)chooseCompare(key);
+});
+window.addEventListener('leaderboard:compare-dismiss',clearComparison);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clearComparison();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearComparison();});
+window.addEventListener('pagehide',clearComparison);
+
+function renderList(list,weeklyTab='',dailyTab=''){
+  const tbody=document.querySelector("#tbl tbody");
+  const keys=prepareComparison(list,weeklyTab,dailyTab);
+  // No reconstruye filas idénticas: conserva selección, foco, posaderos y globos del búho durante el sondeo.
+  const signature=JSON.stringify([weeklyTab,dailyTab,keys.map(key=>[key,compareAgents.get(key)])]);
+  if(lastRenderSignature===signature)return;
+  tbody.innerHTML="";
   
   const maxToday=Math.max(1, ...list.map(p=>p.today||0)); 
   const maxTotal=Math.max(1, ...list.map(p=>p.total||0));
@@ -1127,7 +1221,7 @@ function renderList(list){
       </td>
       <td class="col-agent">
         <div class="agent-wrap">
-          <div class="name" title="${p.name}">${p.name}</div>
+          <button type="button" class="name agent-select" aria-pressed="false"></button>
         </div>
       </td>
       <td class="col-today">
@@ -1149,6 +1243,11 @@ function renderList(list){
         </div>
       </td>
     `;
+    const name=tr.querySelector('.agent-select');
+    const clean=displayAgentName(p.name);
+    name.textContent=clean;name.title=clean+' · Clic para comparar';
+    name.setAttribute('aria-label',clean+'; seleccionar para comparar');
+    compareKeys.set(tr,keys[i]);
     tbody.appendChild(tr);
 
     setTimeout(()=>{
@@ -1156,6 +1255,7 @@ function renderList(list){
       tr.querySelector('.bar.total > .fill').style.width = toPct(total, maxTotal) + '%';
     }, 50);
   });
+  lastRenderSignature=signature;applyCompareHighlight();
 }
 
 async function updateData(){
@@ -1214,7 +1314,7 @@ async function updateData(){
     current:dailyData.tab===fmtDailyTab(new Date()) && (dailyData.mapByName.size>0 || dailyData.mapByID.size>0)
   }}));
 
-  renderList(ALL_DATA);
+  renderList(ALL_DATA,weeklyTab,dailyData.tab);
 
   try{localStorage.setItem('leaderboardData', JSON.stringify(ALL_DATA));}catch(_){/* El almacenamiento local no determina la sincronización. */}
   lastSuccessfulSync=Date.now();
@@ -1229,6 +1329,7 @@ async function updateData(){
 
 /* === NUEVAS FUNCIONES PARA CONTROLAR LAS VENTANAS FLOTANTES === */
 function launchFloatingWindow(url, titleText) {
+  clearComparison();
   document.getElementById('cyber-modal-title').textContent = titleText;
   document.getElementById('cyber-modal-iframe').src = url;
   document.getElementById('cyber-modal').style.display = 'flex';
@@ -1247,6 +1348,6 @@ function dismissFloatingWindow() {
   setInterval(updateData, DAILY_REFRESH); 
 })();
 </script>
-<script src="./amber-owl.js?v=20270101-guardian-v1" defer></script>
+<script src="./amber-owl.js?v=20270101-compare-v1" defer></script>
 </body>
 </html>
