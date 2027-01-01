@@ -64,7 +64,11 @@
       #amber-owl-compare .owl-compare-days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;text-align:center;margin-top:6px;font-size:10px;color:#ecd6ab;}
       #amber-owl-compare .owl-compare-days span{display:block;white-space:nowrap;}
       #amber-owl-compare .owl-compare-label{margin-top:3px;color:#e0d7c7;font-weight:500;font-size:10px;}
-      #amber-owl-compare[data-kind="select"]{width:min(264px,calc(100vw - 16px));}
+      #amber-owl-compare[data-kind="select"]{width:min(290px,calc(100vw - 16px));}
+      #amber-owl-compare .owl-compare-mean{margin-top:5px;padding:5px 7px;border:1px solid rgba(255,211,139,.16);border-radius:7px;}
+      #amber-owl-compare .owl-compare-meanline{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:11px;color:#ffe5a8;}
+      #amber-owl-compare .owl-compare-band{margin-top:3px;color:#c5f5ea;font-size:11px;font-weight:650;}
+      #amber-owl-compare .owl-compare-select-name{margin-top:5px;font-weight:800;color:#fff;overflow-wrap:anywhere;}
       @media(max-width:420px){#amber-owl-compare{font-size:11px;padding:8px 9px;}}
       @media(max-height:330px){#amber-owl-compare .owl-compare-days{display:none;}}
       #amber-owl:focus-visible{
@@ -126,6 +130,26 @@
     }
     function compareNumber(value){return typeof value==='number'&&Number.isFinite(value)?value:null;}
     function compareValue(value){const n=compareNumber(value);return n===null?'—':String(n);}
+    const teamBands=Object.freeze({
+      'very-low':'Vas muy por debajo de la media.',
+      low:'Vas por debajo de la media.',
+      average:'Vas al nivel de la media.',
+      high:'Vas por encima de la media.',
+      'very-high':'Vas muy por encima de la media.'
+    });
+    function meanValue(value){
+      const n=compareNumber(value);return n===null?'—':n.toFixed(1);
+    }
+    function appendTeamMetric(content,label,value,metric){
+      const block=compareElement('div','owl-compare-mean');
+      const line=compareElement('div','owl-compare-meanline');
+      line.appendChild(compareElement('span','',label+' · Tú: '+compareValue(value)));
+      line.appendChild(compareElement('span','', 'Media: '+meanValue(metric?.mean)));
+      block.appendChild(line);
+      const phrase=compareNumber(value)!==null&&compareNumber(metric?.mean)!==null&&Object.hasOwn(teamBands,metric?.band)?teamBands[metric.band]:'Sin referencia suficiente.';
+      block.appendChild(compareElement('div','owl-compare-band',phrase));
+      content.appendChild(block);
+    }
     function difference(a,b,label){
       const first=compareNumber(a),second=compareNumber(b);
       if(first===null||second===null)return label+': sin dato';
@@ -182,12 +206,21 @@
       compareState={kind,dockAfter};
       compareCard.setAttribute('data-kind',kind);
       const heading=compareElement('div','owl-compare-heading');
-      heading.appendChild(compareElement('span','',kind==='select'?'Búho de Ámbar · elige otro agente':'Búho de Ámbar · comparación'));
+      heading.appendChild(compareElement('span','',kind==='select'?'Búho de Ámbar · media del equipo':'Búho de Ámbar · comparación'));
       const close=compareElement('button','owl-compare-close','×');close.type='button';close.setAttribute('aria-label','Cerrar comparación');
       close.addEventListener('click',()=>clearCompare(true));heading.appendChild(close);compareCard.appendChild(heading);
       const content=compareElement('div');content.setAttribute('aria-live','polite');compareCard.appendChild(content);
       if(kind==='select'){
-        content.appendChild(compareElement('div','owl-compare-summary',first.name.trim()+' · Elige otro agente.'));
+        if(detail.stale)content.appendChild(compareElement('div','owl-compare-label','Datos previos · última lectura disponible'));
+        if(detail.dayLabel||detail.weekLabel)content.appendChild(compareElement('div','owl-compare-label',[detail.dayLabel,detail.weekLabel].filter(Boolean).join(' · ')));
+        content.appendChild(compareElement('div','owl-compare-select-name',first.name.trim()));
+        if(detail.team&&typeof detail.team==='object'){
+          const count=compareNumber(detail.team.count);
+          if(count!==null&&Number.isInteger(count)&&count>=1)content.appendChild(compareElement('div','owl-compare-label','Media de '+count+(count===1?' agente':' agentes')));
+          appendTeamMetric(content,'Hoy',first.today,detail.team.today);
+          appendTeamMetric(content,'Sem. validada',first.total,detail.team.total);
+        }
+        content.appendChild(compareElement('div','owl-compare-summary','Elige otro agente para comparar.'));
       }else{
         if(detail.stale)content.appendChild(compareElement('div','owl-compare-label','Datos previos · última lectura disponible'));
         if(detail.dayLabel||detail.weekLabel)content.appendChild(compareElement('div','owl-compare-label',[detail.dayLabel,detail.weekLabel].filter(Boolean).join(' · ')));
