@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang='es'>
+<html lang='en'>
 <head>
 <meta charset='utf-8'/>
 <meta name='viewport' content='width=device-width, initial-scale=1'/>
@@ -554,7 +554,7 @@
     </h2>
     <div id='dailyTotalDisplay'>
       <img src="./img/muerdago.png" alt="" class="xmas-sprite sprite-muerdago"/>
-      <div class='label'>Total Diario (Today)</div>
+      <div class='label'>Daily Total</div>
       <div class='value' id='totalTodayValue'>0</div>
     </div>
   </div>
@@ -570,7 +570,7 @@
       <thead>
         <tr>
           <th class='col-rank'>#</th>
-          <th class='col-agent' title='Un clic: media del equipo · dos clics: comparación'>Agent</th>
+          <th class='col-agent' title='One click: team average · two clicks: compare agents'>Agent</th>
           <th class='col-today'>Today</th>
           <th class='col-day'>Wed</th>
           <th class='col-day'>Thu</th>
@@ -600,7 +600,7 @@
   <!-- El análisis de media del equipo ahora aparece al seleccionar un nombre. -->
 
   <!-- NUEVO BOTÓN: TRANSFER TRACKER -->
-  <div onclick="launchFloatingWindow('./transfer-tracker/index.html', '📊 Transfer Tracker')" class="fab-btn tracker-btn" title="Registro Diario (XFER Tracker)">
+  <div onclick="launchFloatingWindow('./transfer-tracker/index.html', '📊 Transfer Tracker')" class="fab-btn tracker-btn" title="Transfer Tracker">
     📊
   </div>
 </div>
@@ -608,8 +608,8 @@
 <div id="cyber-modal">
   <div class="modal-frame-container">
     <div class="modal-header">
-      <span id="cyber-modal-title" class="modal-title">Ventana Flotante</span>
-      <button onclick="dismissFloatingWindow()" class="modal-close-btn" title="Volver al Tablero">✕</button>
+      <span id="cyber-modal-title" class="modal-title">Floating Window</span>
+      <button onclick="dismissFloatingWindow()" class="modal-close-btn" title="Back to Leaderboard">✕</button>
     </div>
     <iframe id="cyber-modal-iframe" class="modal-body-iframe" src=""></iframe>
   </div>
@@ -1021,7 +1021,7 @@ function normID(s){ return (s||"").toString().trim(); }
 // Limpieza exclusivamente visual. Los nombres e IDs originales siguen unidos a las hojas y al almacenamiento.
 function displayAgentName(raw){
   const clean=String(raw??'').trim().replace(/^\s*(?:(?:NCR|ENS[\s._-]*CR|MEX[\s._-]*ENS?)\b)[\s:._|/–—-]*/iu,'').trim();
-  return clean||'Sin nombre';
+  return clean||'Unnamed agent';
 }
 
 /* fetch con cache-busting */
@@ -1269,8 +1269,8 @@ function renderList(list,weeklyTab='',dailyTab=''){
     `;
     const name=tr.querySelector('.agent-select');
     const clean=displayAgentName(p.name);
-    name.textContent=clean;name.title=clean+' · Un clic: media del equipo · dos: comparar agentes';
-    name.setAttribute('aria-label',clean+'; seleccionar para comparar');
+    name.textContent=clean;name.title=clean+' · One click: team average · two clicks: compare agents';
+    name.setAttribute('aria-label',clean+'; select to compare');
     compareKeys.set(tr,keys[i]);
     tbody.appendChild(tr);
 
@@ -1372,6 +1372,6 @@ function dismissFloatingWindow() {
   setInterval(updateData, DAILY_REFRESH); 
 })();
 </script>
-<script src="./amber-owl.js?v=20270101-team-average-v1" defer></script>
+<script src="./amber-owl.js?v=20270101-dot-english-v1" defer></script>
 </body>
 </html>
