@@ -118,14 +118,14 @@
       if(s==='loading'&&syncStatus!=='loading')loadingAt=Date.now();
       syncStatus=s;syncReason=detail?d.reason||'':d.syncReason||'';
       if(s==='ok'||s==='fallback'){
+        if(alerted||guardianAt){clearGuardian();clearSpeech();}
         alerted=false;
-        if(guardianAt){clearGuardian();clearSpeech();}
       }
     }
     function isConcern(){
       if(syncStatus==='error')return true;
       const t=Date.now(),threshold=intervalMs*2.5;
-      return syncStatus==='loading'&&lastSuccess>0&&t-lastSuccess>threshold&&
+      return syncStatus==='loading'&&(!lastSuccess||t-lastSuccess>threshold)&&
         t-Math.max(loadingAt,visibleAt)>threshold;
     }
     function clearGuardian(){
