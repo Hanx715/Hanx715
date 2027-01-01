@@ -570,7 +570,7 @@
       <thead>
         <tr>
           <th class='col-rank'>#</th>
-          <th class='col-agent' title='Clic en dos agentes para compararlos'>Agent</th>
+          <th class='col-agent' title='Un clic: media del equipo · dos clics: comparación'>Agent</th>
           <th class='col-today'>Today</th>
           <th class='col-day'>Wed</th>
           <th class='col-day'>Thu</th>
@@ -597,10 +597,7 @@
 
   <!-- La comparación ahora se inicia al pulsar dos nombres. -->
   
-  <!-- BOTÓN: MÁQUINA DEL TIEMPO -->
-  <div onclick="launchFloatingWindow('analitica.html', '⏳ Máquina del Tiempo — Línea Temporal')" class="fab-btn" title="Analítica Histórica (Máquina del Tiempo)">
-    ⏳
-  </div>
+  <!-- El análisis de media del equipo ahora aparece al seleccionar un nombre. -->
 
   <!-- NUEVO BOTÓN: TRANSFER TRACKER -->
   <div onclick="launchFloatingWindow('./transfer-tracker/index.html', '📊 Transfer Tracker')" class="fab-btn tracker-btn" title="Registro Diario (XFER Tracker)">
@@ -1120,10 +1117,32 @@ function updateTotalDisplay(total){
 // Dos clics, selección identificada internamente (no por el nombre abreviado).
 const compareKeys=new WeakMap();
 let compareAgents=new Map(),comparePeriod='',compareDay='',compareWeek='',selectedCompare=null,compareTimer=null,lastRenderSignature=null;
+let compareTeam={count:0,today:0,total:0};
 const compareNumber=v=>Number.isFinite(Number(v))?Number(v):0;
 const compareFields=['wed','thu','fri','sat','mon','tue'];
 function compareSnapshot(p){
   return {name:displayAgentName(p.name),today:compareNumber(p.today||0),total:compareNumber(p.total||0),days:compareFields.map(k=>compareNumber(p[k]||0))};
+}
+// Misma población que la analítica previa: los agentes del tablero, incluidos sus ceros.
+function teamMean(entries){
+  const roster=Array.from(entries);
+  const count=roster.length;
+  return {count,today:count?roster.reduce((sum,p)=>sum+p.today,0)/count:0,
+    total:count?roster.reduce((sum,p)=>sum+p.total,0)/count:0};
+}
+function meanBand(value,mean){
+  if(mean<=0)return value===mean?'average':value<mean?'low':'high';
+  const ratio=value/mean;
+  if(ratio<.5)return 'very-low';
+  if(ratio<.9)return 'low';
+  if(ratio<=1.1)return 'average';
+  if(ratio<1.5)return 'high';
+  return 'very-high';
+}
+function teamComparison(entry){
+  return {count:compareTeam.count,
+    today:{mean:compareTeam.today,band:meanBand(entry.today,compareTeam.today)},
+    total:{mean:compareTeam.total,band:meanBand(entry.total,compareTeam.total)}};
 }
 function comparisonKey(p,counts){
   const base=JSON.stringify([p.idKey?'id':'name',p.idKey||p.nameKey||'',p.nameKey||'']);
@@ -1133,6 +1152,7 @@ function comparisonKey(p,counts){
 function publishCompare(kind,first,second){
   window.dispatchEvent(new CustomEvent('leaderboard:compare',{detail:{
     kind,first,second,dayLabel:compareDay,weekLabel:compareWeek,
+    ...(kind==='select'&&first?{team:teamComparison(first)}:{}),
     stale:document.getElementById('diag').dataset.syncStatus==='error'
   }}));
 }
@@ -1168,13 +1188,17 @@ function chooseCompare(key){
 function prepareComparison(list,week,day){
   const period=week+'|'+day,counts=new Map(),next=new Map();
   const keys=list.map(p=>{const key=comparisonKey(p,counts);next.set(key,compareSnapshot(p));return key;});
-  const old=compareAgents,previousPeriod=comparePeriod;
-  compareAgents=next;comparePeriod=period;compareWeek=week;compareDay=day;
+  const old=compareAgents,previousPeriod=comparePeriod,oldTeam=compareTeam;
+  compareAgents=next;compareTeam=teamMean(next.values());comparePeriod=period;compareWeek=week;compareDay=day;
   if(selectedCompare){
     const a=selectedCompare.first,b=selectedCompare.second;
     if(previousPeriod!==period||!next.has(a)||(b&&!next.has(b)))clearComparison();
     // Si cambian los valores de una comparación ya mostrada, ciérrala para no dar cifras contradictorias.
     else if(b&&(JSON.stringify(old.get(a))!==JSON.stringify(next.get(a))||JSON.stringify(old.get(b))!==JSON.stringify(next.get(b))))clearComparison();
+    // No deja una media antigua en el diálogo si los valores relevantes cambian durante la selección.
+    else if(!b&&(JSON.stringify(old.get(a))!==JSON.stringify(next.get(a))||JSON.stringify(oldTeam)!==JSON.stringify(compareTeam))){
+      publishCompare('select',next.get(a));armComparison(22000);
+    }
   }
   return keys;
 }
@@ -1245,7 +1269,7 @@ function renderList(list,weeklyTab='',dailyTab=''){
     `;
     const name=tr.querySelector('.agent-select');
     const clean=displayAgentName(p.name);
-    name.textContent=clean;name.title=clean+' · Clic para comparar';
+    name.textContent=clean;name.title=clean+' · Un clic: media del equipo · dos: comparar agentes';
     name.setAttribute('aria-label',clean+'; seleccionar para comparar');
     compareKeys.set(tr,keys[i]);
     tbody.appendChild(tr);
@@ -1348,6 +1372,6 @@ function dismissFloatingWindow() {
   setInterval(updateData, DAILY_REFRESH); 
 })();
 </script>
-<script src="./amber-owl.js?v=20270101-compare-v1" defer></script>
+<script src="./amber-owl.js?v=20270101-team-average-v1" defer></script>
 </body>
 </html>
