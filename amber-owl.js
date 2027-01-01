@@ -1,4 +1,4 @@
-/* Búho de Ámbar — mascota decorativa del leaderboard clásico.
+/* Dot — decorative mascot for the classic leaderboard.
  * Arte: recorte y reescalado del spritesheet extendido original aprobado.
  * Atlas WebP RGBA autónomo: 8 columnas x 7 filas (72 x 78 píxeles/celda).
  * Filas: reposo, carrera derecha/izquierda, saludo, salto, dos filas de miradas.
@@ -114,8 +114,8 @@
     owl.id='amber-owl';
     owl.setAttribute('role','button');
     owl.tabIndex=0;
-    owl.setAttribute('aria-label','Búho de Ámbar. Toca para acariciarlo o arrastra para moverlo.');
-    owl.title='Búho de Ámbar · acaríciame o arrástrame';
+    owl.setAttribute('aria-label','Dot. Click or tap to pet me, or drag to move me.');
+    owl.title='Dot · Pet or drag me';
     const effect=document.createElement('span');
     effect.className='amber-owl-reaction';
     effect.setAttribute('aria-hidden','true');
@@ -123,7 +123,7 @@
     owl.appendChild(effect);
     const bubble=document.createElement('span');bubble.id='amber-owl-speech';bubble.hidden=true;bubble.setAttribute('aria-hidden','true');document.body.appendChild(bubble);
     const compareCard=document.createElement('aside');compareCard.id='amber-owl-compare';compareCard.hidden=true;
-    compareCard.setAttribute('aria-label','Comparación del Búho de Ámbar');document.body.appendChild(compareCard);
+    compareCard.setAttribute('aria-label','Dot’s comparison');document.body.appendChild(compareCard);
     let compareState=null,compareTimer=null,compareFrame=null;
     function compareElement(tag,cls,value){
       const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=String(value);return el;
@@ -131,11 +131,11 @@
     function compareNumber(value){return typeof value==='number'&&Number.isFinite(value)?value:null;}
     function compareValue(value){const n=compareNumber(value);return n===null?'—':String(n);}
     const teamBands=Object.freeze({
-      'very-low':'Vas muy por debajo de la media.',
-      low:'Vas por debajo de la media.',
-      average:'Vas al nivel de la media.',
-      high:'Vas por encima de la media.',
-      'very-high':'Vas muy por encima de la media.'
+      'very-low':'You’re well below the team average.',
+      low:'You’re below the team average.',
+      average:'You’re around the team average.',
+      high:'You’re above the team average.',
+      'very-high':'You’re well above the team average.'
     });
     function meanValue(value){
       const n=compareNumber(value);return n===null?'—':n.toFixed(1);
@@ -143,19 +143,19 @@
     function appendTeamMetric(content,label,value,metric){
       const block=compareElement('div','owl-compare-mean');
       const line=compareElement('div','owl-compare-meanline');
-      line.appendChild(compareElement('span','',label+' · Tú: '+compareValue(value)));
-      line.appendChild(compareElement('span','', 'Media: '+meanValue(metric?.mean)));
+      line.appendChild(compareElement('span','',label+' · You: '+compareValue(value)));
+      line.appendChild(compareElement('span','', 'Avg: '+meanValue(metric?.mean)));
       block.appendChild(line);
-      const phrase=compareNumber(value)!==null&&compareNumber(metric?.mean)!==null&&Object.hasOwn(teamBands,metric?.band)?teamBands[metric.band]:'Sin referencia suficiente.';
+      const phrase=compareNumber(value)!==null&&compareNumber(metric?.mean)!==null&&Object.hasOwn(teamBands,metric?.band)?teamBands[metric.band]:'Not enough data to compare.';
       block.appendChild(compareElement('div','owl-compare-band',phrase));
       content.appendChild(block);
     }
     function difference(a,b,label){
       const first=compareNumber(a),second=compareNumber(b);
-      if(first===null||second===null)return label+': sin dato';
-      if(first===second)return label+': van empatados';
+      if(first===null||second===null)return label+': no data';
+      if(first===second)return label+': tied';
       const delta=Math.abs(first-second),leader=first>second?'A':'B';
-      return label+': '+leader+' lleva '+Number(delta.toFixed(6))+' más';
+      return label+': '+leader+' leads by '+Number(delta.toFixed(6));
     }
     function comparePosition(){
       if(!compareState||compareCard.hidden)return;
@@ -206,40 +206,40 @@
       compareState={kind,dockAfter};
       compareCard.setAttribute('data-kind',kind);
       const heading=compareElement('div','owl-compare-heading');
-      heading.appendChild(compareElement('span','',kind==='select'?'Búho de Ámbar · media del equipo':'Búho de Ámbar · comparación'));
-      const close=compareElement('button','owl-compare-close','×');close.type='button';close.setAttribute('aria-label','Cerrar comparación');
+      heading.appendChild(compareElement('span','',kind==='select'?'Dot · Team average':'Dot · Agent comparison'));
+      const close=compareElement('button','owl-compare-close','×');close.type='button';close.setAttribute('aria-label','Close comparison');
       close.addEventListener('click',()=>clearCompare(true));heading.appendChild(close);compareCard.appendChild(heading);
       const content=compareElement('div');content.setAttribute('aria-live','polite');compareCard.appendChild(content);
       if(kind==='select'){
-        if(detail.stale)content.appendChild(compareElement('div','owl-compare-label','Datos previos · última lectura disponible'));
+        if(detail.stale)content.appendChild(compareElement('div','owl-compare-label','Previous data · last available reading'));
         if(detail.dayLabel||detail.weekLabel)content.appendChild(compareElement('div','owl-compare-label',[detail.dayLabel,detail.weekLabel].filter(Boolean).join(' · ')));
         content.appendChild(compareElement('div','owl-compare-select-name',first.name.trim()));
         if(detail.team&&typeof detail.team==='object'){
           const count=compareNumber(detail.team.count);
-          if(count!==null&&Number.isInteger(count)&&count>=1)content.appendChild(compareElement('div','owl-compare-label','Media de '+count+(count===1?' agente':' agentes')));
-          appendTeamMetric(content,'Hoy',first.today,detail.team.today);
-          appendTeamMetric(content,'Sem. validada',first.total,detail.team.total);
+          if(count!==null&&Number.isInteger(count)&&count>=1)content.appendChild(compareElement('div','owl-compare-label','Average of '+count+(count===1?' agent':' agents')));
+          appendTeamMetric(content,'Today',first.today,detail.team.today);
+          appendTeamMetric(content,'Validated week',first.total,detail.team.total);
         }
-        content.appendChild(compareElement('div','owl-compare-summary','Elige otro agente para comparar.'));
+        content.appendChild(compareElement('div','owl-compare-summary','Choose another agent to compare.'));
       }else{
-        if(detail.stale)content.appendChild(compareElement('div','owl-compare-label','Datos previos · última lectura disponible'));
+        if(detail.stale)content.appendChild(compareElement('div','owl-compare-label','Previous data · last available reading'));
         if(detail.dayLabel||detail.weekLabel)content.appendChild(compareElement('div','owl-compare-label',[detail.dayLabel,detail.weekLabel].filter(Boolean).join(' · ')));
         const pair=compareElement('div','owl-compare-pair');
         [first,second].forEach((person,i)=>{
           const box=compareElement('div','owl-compare-person');
           box.appendChild(compareElement('div','owl-compare-name',(i===0?'A · ':'B · ')+person.name.trim()));
-          box.appendChild(compareElement('div','owl-compare-score','Hoy: '+compareValue(person.today)+' · Sem.: '+compareValue(person.total)));
+          box.appendChild(compareElement('div','owl-compare-score','Today: '+compareValue(person.today)+' · Week: '+compareValue(person.total)));
           pair.appendChild(box);
         });
         content.appendChild(pair);
-        content.appendChild(compareElement('div','owl-compare-summary',difference(first.today,second.today,'Hoy')+' · '+difference(first.total,second.total,'Sem.')));
+        content.appendChild(compareElement('div','owl-compare-summary',difference(first.today,second.today,'Today')+' · '+difference(first.total,second.total,'Week')));
         if(Array.isArray(first.days)&&Array.isArray(second.days)&&first.days.length>=6&&second.days.length>=6){
           const days=compareElement('div','owl-compare-days');
-          ['Mié','Jue','Vie','Sáb','Lun','Mar'].forEach((day,i)=>{
+          ['Wed','Thu','Fri','Sat','Mon','Tue'].forEach((day,i)=>{
             const cell=compareElement('div');
             cell.appendChild(compareElement('span','',day));cell.appendChild(compareElement('span','',compareValue(first.days[i])+' / '+compareValue(second.days[i])));days.appendChild(cell);
           });content.appendChild(days);
-          content.appendChild(compareElement('div','owl-compare-label','Cada día: A / B · Sem. = total validado'));
+          content.appendChild(compareElement('div','owl-compare-label','Daily: A / B · Week = validated total'));
         }
       }
       compareCard.hidden=false;compareCard.style.visibility='hidden';comparePosition();compareCard.style.visibility='';
@@ -289,7 +289,7 @@
       if(compareState||!isConcern()||alerted||t<guardianCooldown||drag||reaction||disabled||document.hidden||reduced.matches||tour?.stage==='flight')return false;
       alerted=true;guardianCooldown=t+180000;guardianAt=t||1;owl.setAttribute('data-guardian','concerned');
       frame(5,7);
-      const msg=syncReason==='weekly-or-render-error'?'Revisemos la actualización.':'La conexión necesita un vistazo.';
+      const msg=syncReason==='weekly-or-render-error'?'Let’s check the update.':'The connection needs a quick check.';
       displaySpeech(msg,3400);
       guardianTimer=setTimeout(clearGuardian,1500);
       return true;
@@ -390,7 +390,7 @@
       if(syncStatus==='loading'){nextSpeech=now()+6000;return;}
       if(syncStatus==='fallback'&&now()-lastFallback>180000){
         lastFallback=now();
-        if(displaySpeech('Esperando el reporte de hoy.')){nextSpeech=now()+rand(28000,42000);return;}
+        if(displaySpeech('Waiting for today’s report.')){nextSpeech=now()+rand(28000,42000);return;}
       }
       const entries=visibleEntries();if(!entries.length){nextSpeech=now()+8000;return;}
       if(entries.every(e=>recentNames.has(e.raw)))recentNames.clear();
@@ -398,8 +398,8 @@
       const e=preferred?fresh.find(e=>e.raw===preferred.raw)||fresh[Math.floor(Math.random()*fresh.length)]:fresh[Math.floor(Math.random()*fresh.length)];
       if(!e)return;
       const name=shortName(e.raw);
-      const options=['¡Vamos, '+name+'!','¡Ánimo, '+name+'!','¡Buen vuelo, '+name+'!','¡A tu ritmo, '+name+'!','¡Un paso a la vez, '+name+'!','¡En equipo, '+name+'!','¡Buen día, '+name+'!','¡Un saludo, '+name+'!','¡Aquí estoy, '+name+'!','¡Hoy es un buen día, '+name+'!','¡Que sigan las alas, '+name+'!','¡Tú puedes, '+name+'!'];
-      if(e.score>0)options.push('¡Buen trabajo, '+name+'!','¡Sigue así, '+name+'!','¡Qué ritmo, '+name+'!','¡Bien hecho, '+name+'!');
+      const options=['Let’s go, '+name+'!','You’ve got this, '+name+'!','Happy flying, '+name+'!','At your own pace, '+name+'!','One step at a time, '+name+'!','Teamwork, '+name+'!','Have a great day, '+name+'!','Hello, '+name+'!','I’m here, '+name+'!','Make today count, '+name+'!','Spread your wings, '+name+'!','Keep going, '+name+'!'];
+      if(e.score>0)options.push('Great work, '+name+'!','Keep it up, '+name+'!','Nice momentum, '+name+'!','Well done, '+name+'!');
       const valid=options.filter(s=>s!==lastLine),line=valid[Math.floor(Math.random()*valid.length)];
       if(!displaySpeech(line)){nextSpeech=now()+8000;return;}
       lastLine=line;recentNames.add(e.raw);nextSpeech=now()+rand(28000,46000);
