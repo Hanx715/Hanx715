@@ -129,9 +129,9 @@
     function difference(a,b,label){
       const first=compareNumber(a),second=compareNumber(b);
       if(first===null||second===null)return label+': sin dato';
-      if(first===second)return label+': empate';
+      if(first===second)return label+': van empatados';
       const delta=Math.abs(first-second),leader=first>second?'A':'B';
-      return label+': '+leader+' +'+Number(delta.toFixed(6));
+      return label+': '+leader+' lleva '+Number(delta.toFixed(6))+' más';
     }
     function comparePosition(){
       if(!compareState||compareCard.hidden)return;
@@ -182,7 +182,7 @@
       compareState={kind,dockAfter};
       compareCard.setAttribute('data-kind',kind);
       const heading=compareElement('div','owl-compare-heading');
-      heading.appendChild(compareElement('span','',kind==='select'?'Búho de Ámbar · elige rival':'Búho de Ámbar · comparación'));
+      heading.appendChild(compareElement('span','',kind==='select'?'Búho de Ámbar · elige otro agente':'Búho de Ámbar · comparación'));
       const close=compareElement('button','owl-compare-close','×');close.type='button';close.setAttribute('aria-label','Cerrar comparación');
       close.addEventListener('click',()=>clearCompare(true));heading.appendChild(close);compareCard.appendChild(heading);
       const content=compareElement('div');content.setAttribute('aria-live','polite');compareCard.appendChild(content);
@@ -282,7 +282,7 @@
     function visibleRect(r){return r.width>0&&r.height>0&&r.bottom>0&&r.top<window.innerHeight&&r.right>0&&r.left<document.documentElement.clientWidth;}
     // Read only visible text and interactive boxes. Empty bar edges may serve as perches.
     function obstacles(){
-      const hard=Array.from(document.querySelectorAll('h2,#dailyTotalDisplay,.chips .chip,#action-fab-container,#meta #diag,.fab-btn,a,button,input,select,textarea,#tbl thead th')).map(el=>el.getBoundingClientRect()).filter(visibleRect);
+      const hard=Array.from(document.querySelectorAll('h2,#dailyTotalDisplay,.chips .chip,#action-fab-container,#meta #diag,.fab-btn,a,button,input,select,textarea,#tbl thead th')).filter(el=>!compareCard.contains(el)).map(el=>el.getBoundingClientRect()).filter(visibleRect);
       for(const row of document.querySelectorAll('#tbl tbody tr')){
         if(!visibleRect(row.getBoundingClientRect()))continue;
         for(const el of row.querySelectorAll('.name,.rankwrap,.bar .value,td.col-day')){
